@@ -1,9 +1,18 @@
 import express from "express";
 import { db } from "./config/db.js";
+import cookieParser from "cookie-parser";
+
+// Import semua router komponen modul
+import { authRouter } from "./modules/auth/auth.js";
 
 export const app = express();
+
 app.use(express.json());
 app.use(express.static("public"));
+app.use(cookieParser());
+
+// Use semua router komponen modul
+app.use("/api/auth", authRouter);
 
 // Semua Routing
 app.get("/health", (_req, res) => {
@@ -18,6 +27,8 @@ app.get("/health/db", async (_req, res) => {
         res.status(500).json({ status: "error", database: "disconnected" });
     }
 });
+
+
 
 // Error handling 404 & 500
 app.use((_req, res) => {

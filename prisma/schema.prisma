@@ -12,8 +12,180 @@ datasource db {
   provider = "postgresql"
 }
 
+// Enums
+enum Role {
+  ADMIN
+  DOSEN
+  MAHASISWA
+}
+
+enum Semester {
+  GANJIL
+  GENAP
+}
+
+enum notifType {
+  WARNING
+  REMINDER
+  IMPORTANT
+}
+
+enum Hari {
+  SENIN
+  SELASA
+  RABU
+  KAMIS
+  JUMAT
+  SABTU
+  MINGGU
+}
+
+enum Slot {
+  BUKA
+  TUTUP
+}
+
+// DDL untuk tabel
 model User {
-  id Int @id @default(autoincrement())
-  email String @unique
-  nama String
+  id_user Int @id @default(autoincrement())
+  email String @unique @db.VarChar(100)
+  nama String @db.VarChar(100)
+  password_hash String @db.VarChar(100)
+  role Role 
+  mahasiswa Mahasiswa?
+  dosen Dosen?
+  admin Admin?
+}
+
+model Mahasiswa {
+  id_user Int @id
+  NPM String @unique @db.VarChar(10)
+  user User @relation(fields: [id_user], references: [id_user])
+
+  notifikasi Notifikasi[]
+  anggotaKelas AnggotaKelas[]
+  anggotaKelompok AnggotaKelompok[]
+}
+
+model Dosen {
+  id_user Int @id
+  NIP String @unique @db.VarChar(10)
+  user User @relation(fields: [id_user], references: [id_user])
+
+  kelas Kelas[]
+}
+
+model Admin {
+  id_user Int @id
+  user User @relation(fields: [id_user], references: [id_user])
+}
+
+model Matakuliah {
+  kode_mk String @id @db.VarChar(10)
+  nama_mk String @db.VarChar(100)
+  sks Int
+
+  kelas Kelas[]
+}
+
+model PeriodeAkademik {
+  id_periode Int @id @default(autoincrement())
+  tahun_ajaran String @db.VarChar(9)
+  semester Semester
+
+  kelas Kelas[]
+}
+
+model Ruangan {
+  id_ruangan Int @id @default(autoincrement())
+  nama_ruangan String @db.VarChar(50)
+  kapasitas_ruangan Int
+
+  jadwal Jadwal[]
+  jadwalP JadwalPresentasi[]
+}
+
+model JadwalPresentasi {
+  id_jadwalP Int @id @default(autoincrement())
+  tanggal DateTime @db.Date
+  jam_mulai DateTime @db.Time
+  jam_selesai DateTime @db.Time
+  id_ruangan Int
+
+  ruangan Ruangan @relation(fields: [id_ruangan], references: [id_ruangan])
+
+  kelompok Kelompok[]
+}
+
+model Notifikasi {
+  id_notifikasi Int @id @default(autoincrement())
+  status_dibaca Boolean @default(false)
+  waktu_dibuat DateTime @default(now())
+  pesan String @db.VarChar(255)
+  tipe_notifikasi notifType
+  judul String @db.VarChar(50)
+  id_mahasiswa Int
+  mahasiswa Mahasiswa @relation(fields: [id_mahasiswa], references: [id_user])
+}
+
+model Kelas {
+  id_kelas Int @id @default(autoincrement())
+  kode_mk String @db.VarChar(10)
+  id_periode Int
+  kuota Int 
+  id_dosen Int 
+  statusSlotKelompok Slot @default(TUTUP)
+  deadlineKelompok DateTime?
+
+  mataKuliah Matakuliah @relation(fields: [kode_mk], references: [kode_mk])
+  periodeAkdem PeriodeAkademik @relation(fields: [id_periode], references: [id_periode])
+  dosen Dosen @relation(fields: [id_dosen], references: [id_user])
+
+  anggotaKelas AnggotaKelas[]
+  kelompok Kelompok[]
+  jadwal Jadwal[]
+}
+
+model AnggotaKelas {
+  @@id([id_mahasiswa, id_kelas])
+  id_mahasiswa Int 
+  id_kelas Int
+
+  mahasiswa Mahasiswa @relation(fields: [id_mahasiswa], references: [id_user])
+  kelas Kelas @relation(fields: [id_kelas], references: [id_kelas])
+}
+
+model Kelompok {
+  id_kelompok Int @id @default(autoincrement())
+  nama_kelompok String @db.VarChar(50)
+  id_kelas Int
+  kuota_kelompok Int
+  id_jadwalP Int?
+
+  kelas Kelas @relation(fields: [id_kelas], references: [id_kelas])
+  jadwalP JadwalPresentasi? @relation(fields: [id_jadwalP], references: [id_jadwalP])
+
+  anggotaKelompok AnggotaKelompok[]
+}
+
+model AnggotaKelompok {
+  @@id([id_mahasiswa, id_kelompok])
+  id_mahasiswa Int
+  id_kelompok Int
+
+  mahasiswa Mahasiswa @relation(fields: [id_mahasiswa], references: [id_user])
+  kelompok Kelompok @relation(fields: [id_kelompok], references: [id_kelompok])
+}
+
+model Jadwal {
+  id_jadwal Int @id @default(autoincrement())
+  id_kelas Int
+  id_ruangan Int
+  hari Hari
+  jam_mulai DateTime @db.Time()
+  jam_selesai DateTime @db.Time()
+  tanggal DateTime @db.Date()
+
+  kelas Kelas @relation(fields: [id_kelas], references: [id_kelas])
+  ruangan Ruangan @relation(fields: [id_ruangan], references: [id_ruangan])
 }

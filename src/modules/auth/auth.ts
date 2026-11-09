@@ -1,0 +1,93 @@
+import "dotenv/config";
+import jwt from "jsonwebtoken";
+import { Router } from "express";
+import { compare, hash } from "bcryptjs";
+import { db } from "../../config/db.js";
+import { authenticate } from "./middleware.js";
+
+export const authRouter = Router();
+
+// Routing POST
+authRouter.post("/login", async (req, res) => {
+    const email = req.body.email;
+    const password = req.body.password;
+
+    if (!email || !password) {
+        res.status(400).json({ status: "error", message: "email dan password harus diisi." });
+        return;
+    }
+    
+    const acc = await db.user.findUnique({ where: { email: email } });
+
+    if (acc) {
+        const validPassword = await compare(password, acc.password_hash);
+        if (validPassword) {
+            const secret = process.env.JWT_SECRET;
+            const expireDuration = process.env.JWT_EXPIRE_IN;
+
+            if (!secret || !expireDuration) {
+                res.status(500).json({ status: "error", message: "secret/durasi session belum diatur." });
+                return;
+            }
+
+            const token = jwt.sign({ id_user: acc.id_user, role: acc.role }, secret, { expiresIn: Number(expireDuration) }); // expiresIn satuannya detik
+            res.cookie("token", token, { httpOnly: true, sameSite: "lax", maxAge: Number(expireDuration) * 1000}); // maxAge satuannya milidetik
+            res.status(200).json({ status: "success", role: acc.role });
+        } else {
+            res.status(401).json({ status: "error", message: "Email atau password salah/tidak terdaftar." });
+            return;
+        }
+    } else {
+        res.status(401).json({ status: "error", message: "Email atau password salah/tidak terdaftar." });
+        return;
+    }
+});
+
+authRouter.post("/logout", (_req, res) => {
+    res.clearCookie("token", { httpOnly: true, sameSite:"lax" });
+    res.status(200).json({ status: "success", message: "Berhasil logout" });
+});
+
+authRouter.post("/change-password", authenticate, async (req, res) => {
+    const user_id = (req as any).user.id_user;
+    const oldPassword = req.body.oldPass;
+    const newPassword = req.body.newPass;
+
+    // Password lama dan baru harus diisi
+    if (!oldPassword || !newPassword) {
+        res.status(400).json({ status: "error", message: "password lama dan baru harus diisi" });
+        return;
+    }
+
+    const user = await db.user.findUnique({ where: {id_user: user_id}});
+
+    // Jika user tidak terdaftar (deleted user yang masih memiliki session valid)
+    if (!user) {
+        res.status(401).json({ status: "error", message: "akun tidak ditemukan" });
+        return;
+    }
+
+    // Cek validitas password lama
+    const validPassword = await compare(oldPassword, user.password_hash);
+    if (!validPassword) {
+        res.status(401).json({ status: "error", message: "password lama tidak cocok" });
+        return;
+    }
+
+    // Password baru harus berbeda dari password lama & >= 8 karakter
+    if (newPassword === oldPassword || newPassword.length < 8) {
+        res.status(400).json({ status: "error", message: "password baru harus >= 8 karakter dan berbeda dari password lama." });
+        return;
+    }
+
+    // hash password baru dan update DB
+    const newHashedPassword = await hash(newPassword, 10);
+    await db.user.update({ where: { id_user: user_id }, data: { password_hash: newHashedPassword } });
+    res.clearCookie("token", { httpOnly:true, sameSite:"lax" });
+    res.status(200).json({ status: "success", message: "password berhasil diubah." });
+});
+
+// Routing GET  
+authRouter.get("/me", authenticate, (req, res) => {
+    res.status(200).json({ status: "success", user: (req as any).user});
+});
