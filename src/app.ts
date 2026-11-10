@@ -4,6 +4,7 @@ import cookieParser from "cookie-parser";
 
 // Import semua router komponen modul
 import { authRouter } from "./modules/auth/auth.js";
+import { mkRouter } from "./modules/matakuliah/matakuliah.js";
 
 export const app = express();
 
@@ -13,6 +14,7 @@ app.use(cookieParser());
 
 // Use semua router komponen modul
 app.use("/api/auth", authRouter);
+app.use("/api/matakuliah", mkRouter);
 
 // Semua Routing
 app.get("/health", (_req, res) => {
