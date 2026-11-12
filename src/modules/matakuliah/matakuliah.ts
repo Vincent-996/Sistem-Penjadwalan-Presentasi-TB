@@ -40,6 +40,11 @@ mkRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
         return;
     }
 
+    if (sks <= 0) {
+        res.status(400).json({ status: "error", message: "sks harus lebih besar dari 0" });
+        return;
+    }
+
     if (!String(kode_mk).trim() || !String(nama_mk).trim()) {
         res.status(400).json({ status: "error", message: "kode_mk dan nama_mk tidak boleh kosong atau hanya spasi"});
         return; 
