@@ -7,17 +7,33 @@
         <link rel="stylesheet" href="./css/style.css">
         <script src="./js/login.js" defer></script>
     </head>
-    <body>
-        <main>
-            <form id="loginForm">
-                <label for="email">Email</label><br>
-                <input type="email" id="email" name="email"><br>
-                <label for="password">Password</label><br>
-                <input type="password" id="password"><br>
+    <body class="page">
+        <div class="brand">
+            <span class="brand-mark"></span>
+            <span class="brand-text">Le Planning</span>
+        </div>
 
-                <button type="submit">Login</button>
-                <p id="loginMessage"></p>
-            </form>
-        </main>
+        <form class="card" id="loginForm" novalidate>
+            <h1 class="card-title">Masuk ke Le Planning</h1>
+            <p class="card-sub">Gunakan Email UNPAR untuk masuk</p>
+
+            <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="nama@unpar.ac.id" autocomplete="username">
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Masukkan Password" autocomplete="current-password">
+            </div>
+
+            <div class="alert" id="loginMessage" role="alert" hidden>
+                <strong class="alert-title"></strong>
+                <span class="alert-body"></span>
+            </div>
+
+            <button type="submit" class="btn">Masuk</button>
+            <p class="note">Tidak dapat melakukan registrasi. Hubungi pihak admin untuk mendaftarkan akun baru.</p>
+        </form>
     </body>
 </html>

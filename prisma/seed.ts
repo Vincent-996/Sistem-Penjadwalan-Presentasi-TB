@@ -28,12 +28,11 @@ async function seed() {
         return;
     }
 
-    const newUser = await db.user.create({
-        data: { email: email, nama: name, password_hash: hashedPassword, role: "ADMIN" },
-    });
-
-    const rootAdmin = await db.admin.create({
-        data: { id_user: newUser.id_user },
+    await db.user.create({
+        data: {
+            email, nama: name, password_hash: hashedPassword, role: "ADMIN",
+            perlu_ganti_password: false, admin: { create: {} }
+        },
     });
 }
 

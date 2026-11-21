@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 // Import semua router komponen modul
 import { authRouter } from "./modules/auth/auth.js";
 import { mkRouter } from "./modules/matakuliah/matakuliah.js";
+import { userRouter } from "./modules/user/user.js";
 
 export const app = express();
 
@@ -15,6 +16,7 @@ app.use(cookieParser());
 // Use semua router komponen modul
 app.use("/api/auth", authRouter);
 app.use("/api/matakuliah", mkRouter);
+app.use("/api/user", userRouter);
 
 // Semua Routing
 app.get("/health", (_req, res) => {
@@ -39,6 +41,7 @@ app.use((_req, res) => {
 
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     console.log(err);
-    res.status(500).json({ status: "error", message: "Internal Server Error" });
+    const status = (err as any)?.status ?? 500;
+    res.status(status).json({ status: "error", message: status === 500 ? "Internal Server Error" : "Request tidak valid" });
 });
 

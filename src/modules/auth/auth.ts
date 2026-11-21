@@ -88,6 +88,20 @@ authRouter.post("/change-password", authenticate, async (req, res) => {
 });
 
 // Routing GET  
-authRouter.get("/me", authenticate, (req, res) => {
-    res.status(200).json({ status: "success", user: (req as any).user});
+authRouter.get("/me", authenticate, async (req, res) => {
+    const { id_user } = (req as any).user;
+    const user = await db.user.findUnique({
+        where: { id_user },
+        select: {
+            id_user: true, email: true, nama: true, role: true, perlu_ganti_password: true,
+            mahasiswa: { select: { NPM: true } }, dosen: { select: { NIP: true } }
+        }
+    });
+    
+    if (!user) { 
+        res.status(401).json({ status: "error", message: "akun tidak ditemukan" }); 
+        return; 
+    
+    }
+    res.status(200).json({ status: "success", user: user });
 });

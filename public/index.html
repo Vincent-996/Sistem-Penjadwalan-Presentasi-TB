@@ -1,13 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Penjadwalan Presentasi TB</title>
-        <link rel="stylesheet" href="./css/style.css">
-        <script src="./js/main.js" defer></script>
-    </head>
-    <body>
-        
-    </body>
-</html>
+<!--
+indx.html berperilaku sebagai router saja
+-->
+<script type="module">
+    const res = await fetch("/api/auth/me");
+    if (!res.ok) location.replace("/login.html");
+    else {
+        const { user } = await res.json();
+        location.replace(user.perlu_ganti_password ? "/change-password.html" : `/dashboard-${user.role.toLowerCase()}.html`);
+    }
+</script>
