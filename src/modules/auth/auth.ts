@@ -32,7 +32,7 @@ authRouter.post("/login", async (req, res) => {
 
             const token = jwt.sign({ id_user: acc.id_user, role: acc.role }, secret, { expiresIn: Number(expireDuration) }); // expiresIn satuannya detik
             res.cookie("token", token, { httpOnly: true, sameSite: "lax", maxAge: Number(expireDuration) * 1000}); // maxAge satuannya milidetik
-            res.status(200).json({ status: "success", role: acc.role });
+            res.status(200).json({ status: "success", role: acc.role, perlu_ganti_password: acc.perlu_ganti_password });
         } else {
             res.status(401).json({ status: "error", message: "Email atau password salah/tidak terdaftar." });
             return;
@@ -82,7 +82,7 @@ authRouter.post("/change-password", authenticate, async (req, res) => {
 
     // hash password baru dan update DB
     const newHashedPassword = await hash(newPassword, 10);
-    await db.user.update({ where: { id_user: user_id }, data: { password_hash: newHashedPassword } });
+    await db.user.update({ where: { id_user: user_id }, data: { password_hash: newHashedPassword, perlu_ganti_password: false } });
     res.clearCookie("token", { httpOnly:true, sameSite:"lax" });
     res.status(200).json({ status: "success", message: "password berhasil diubah." });
 });
