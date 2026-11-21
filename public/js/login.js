@@ -1,30 +1,55 @@
 const form = document.getElementById("loginForm");
+const emailInput = document.getElementById("email");
+const passInput = document.getElementById("password");
+const errorP = document.getElementById("loginMessage");
+const submitBtn = form.querySelector("button[type=submit]");
 
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    clearError();
 
-    const emailInput = document.getElementById("email");
-    const passInput = document.getElementById("password");
-    const errorP = document.getElementById("loginMessage");
+    const email = emailInput.value.trim();
+    const password = passInput.value.trim();
 
-    if (emailInput.value === "" || passInput.value === ""){
-        errorP.textContent = "email dan password tidak boleh kosong";
+    if (!email || !password) {
+        showError("Gagal masuk", "Email & Password tidak boleh kosong!");
         return;
     }
 
-    const req = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json"},
-        body: JSON.stringify({ email: emailInput.value, password: passInput.value }),
-    });
+    submitBtn.disabled = true;
+    try {
+        const req = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+        });
+        
+        const res = await req.json();
 
-    const res = await req.json();
-    
-    const success = req.status === 200;
-    if (success) {
-        window.location.href = "/";
-    } else {
-        errorP.textContent = res.message;
-        passInput.value = "";
+        if (!req.ok) {
+            showError("Gagal masuk", res.message)
+            passInput.value = "";
+            return;
+        }
+
+        window.location.href = res.perlu_ganti_password ? "/change-password.html" : "/";
+    } catch {
+        showError("Gagal terhubung", "Tidak dapat terhubung dengan server");
+    } finally {
+        submitBtn.disabled = false;
     }
 });
+
+function showError(title, message) {
+    errorP.hidden = false;
+    errorP.querySelector(".alert-title").textContent = title;
+    errorP.querySelector(".alert-body").textContent = message;
+    emailInput.classList.add("is-error");
+    passInput.classList.add("is-error");
+}
+
+function clearError() {
+    errorP.hidden = true;
+    emailInput.classList.remove("is-error");
+    passInput.classList.remove("is-error");
+}
