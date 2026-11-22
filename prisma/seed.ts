@@ -15,24 +15,25 @@ async function seed() {
     }
 
     const hashedPassword = await hash(password, 10);
-    console.log("Seeding Root Admin Account");
+    //console.log("Seeding Root Admin Account");
     
     // console.log("Admin Name: " + name);
     // console.log("Admin Email: " + email);
     // console.log("Admin Password: " + password);
     // console.log("Hashed Password: " + hashedPassword);
 
-    const rootExist = await db.user.findUnique({ where: { email:email }});
-    if (rootExist) {
-        console.log("Akun root sudah terdaftar di database");
-        return;
-    }
+    // Seeding 1 admin
+    await db.user.upsert({
+        where: { email: email },
+        update: {},
+        create: { email: email, nama: name, password_hash: hashedPassword, role: "ADMIN", perlu_ganti_password: false, admin: { create: {} } }
+    })
 
-    await db.user.create({
-        data: {
-            email, nama: name, password_hash: hashedPassword, role: "ADMIN",
-            perlu_ganti_password: false, admin: { create: {} }
-        },
+    // Seeding 1 periode akademik
+    await db.periodeAkademik.upsert({
+        where: { tahun_ajaran_semester: { tahun_ajaran: "2026/2027", semester: "GANJIL" } },
+        update: {},
+        create: { tahun_ajaran: "2026/2027", semester: "GANJIL" },
     });
 }
 

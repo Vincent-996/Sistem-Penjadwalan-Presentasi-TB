@@ -98,7 +98,7 @@ userRouter.get("/", authenticate, requireRole("ADMIN"), async (req, res) => {
         select: {
             id_user: true, nama: true, email: true, perlu_ganti_password: true,
             mahasiswa: { select: { NPM: true, anggotaKelas: { select: { kelas: { select: { nama_kelas: true, mataKuliah: { select: { nama_mk: true } } } } } } } },
-            dosen: { select: { NIP: true } }
+            dosen: { select: { NIP: true, kelas: { select: { nama_kelas: true, mataKuliah: { select: { nama_mk: true } } } } } }
         },
         orderBy: { nama: "asc" }
     });
@@ -107,8 +107,14 @@ userRouter.get("/", authenticate, requireRole("ADMIN"), async (req, res) => {
 });
 
 userRouter.delete("/", authenticate, requireRole("ADMIN"), async (req, res) => {
+    const ids = req.body.ids;
+    if (!Array.isArray(ids) || ids.length === 0 || !ids.every(Number.isInteger)) {
+        res.status(400).json({ status: "error", message: "ids harus array berisi id user" });
+        return;
+    }
+
     try {
-        const hasil = await db.user.deleteMany({ where: { id_user: { in: req.body.ids } } });
+        const hasil = await db.user.deleteMany({ where: { id_user: { in: ids } } });
         res.status(200).json({ status: "success", jumlah: hasil.count });
     } catch (e: any) {
         if (e.code === "P2003") { res.status(409).json({ status: "error", message: "Akun masih terikat data lain" }); return; }

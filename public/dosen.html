@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Daftar Dosen — Le Planning</title>
+        <link rel="stylesheet" href="./css/style.css">
+        <script type="module" src="./js/dosen.js"></script>
+    </head>
+    <body class="dash">
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="brand">
+                    <span class="brand-mark"></span>
+                    <span class="brand-text">Le Planning</span>
+                </div>
+                <span class="role-badge">Admin</span>
+        
+                <nav class="nav">
+                    <a class="nav-link" href="./dashboard-admin.html">Beranda</a>
+                    <a class="nav-link is-active" href="./dosen.html">Dosen</a>
+                    <a class="nav-link" href="./mahasiswa.html">Mahasiswa</a>
+                    <a class="nav-link" href="./matakuliah.html">Mata Kuliah</a>
+                    <a class="nav-link" href="./ruangan.html">Ruangan</a>
+                    <span class="nav-link" title="Belum tersedia">Import Excel</span>
+                </nav>
+        
+                <button type="button" class="btn-ghost" id="logout">Keluar</button>
+            </div>
+        </header>
+        <main class="main">
+            <div class="page-head">
+                <h1 class="page-title">Daftar Dosen</h1>
+                <div class="page-actions">
+                    <button type="button" class="btn-danger" id="hapusBtn" disabled>Hapus Terpilih</button>
+                    <button type="button" class="btn-ghost">Import Excel</button>
+                    <button type="button" class="btn-primary" id="tambahBtn">Tambah Dosen</button>
+                </div>
+            </div>
+            <div class="alert" id="listError" role="alert" hidden>
+                <strong class="alert-title">Gagal memuat data</strong>
+                <span class="alert-body"></span>
+            </div>
+            
+            <section class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th class="col-check">
+                                <input type="checkbox" id="pilihHalaman" aria-label="Pilih semua di halaman ini">
+                            </th>
+                            <th>Nama</th>
+                            <th>NIP</th>
+                            <th>Email</th>
+                            <th>Kelas diajar</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+                <p class="table-empty" id="empty" hidden>Belum ada akun dosen.</p>
+                <div class="pagination" id="pagination"></div>
+            </section>
+            
+            <section class="form-panel" id="formPanel">
+                <h2 class="panel-title">Tambah Akun Dosen</h2>
+                <p class="panel-sub">Berikan password sementara untuk akun baru</p>
+            
+                <div class="alert" id="formError" role="alert" hidden>
+                    <strong class="alert-title">Gagal membuat akun</strong>
+                    <span class="alert-body"></span>
+                </div>
+            
+                <form id="tambahForm" novalidate>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="nama">Nama lengkap</label>
+                            <input id="nama" placeholder="Nama sesuai data akademik">
+                        </div>
+                        <div class="field">
+                            <label for="nip">NIP</label>
+                            <input id="nip" inputmode="numeric" maxlength="10" placeholder="10 digit angka">
+                        </div>
+                        <div class="field">
+                            <label for="email">Email kampus</label>
+                            <input id="email" type="email" placeholder="nama@unpar.ac.id">
+                        </div>
+                        <div class="field">
+                            <label for="password">Password sementara</label>
+                            <input id="password" type="password" placeholder="Minimal 8 karakter">
+                        </div>
+                    </div>
+            
+                    <div class="alert alert-success" id="formSukses" role="status" hidden></div>
+            
+                    <button type="submit" class="btn-primary">Buat Akun</button>
+                </form>
+            </section>
+        </main>
+    </body>
+</html>

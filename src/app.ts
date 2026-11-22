@@ -6,6 +6,7 @@ import cookieParser from "cookie-parser";
 import { authRouter } from "./modules/auth/auth.js";
 import { mkRouter } from "./modules/matakuliah/matakuliah.js";
 import { userRouter } from "./modules/user/user.js";
+import { dashboardRouter } from "./modules/dashboard/dashboard.js";
 
 export const app = express();
 
@@ -17,6 +18,7 @@ app.use(cookieParser());
 app.use("/api/auth", authRouter);
 app.use("/api/matakuliah", mkRouter);
 app.use("/api/user", userRouter);
+app.use("/api/dashboard", dashboardRouter);
 
 // Semua Routing
 app.get("/health", (_req, res) => {
