@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Mata Kuliah — Le Planning</title>
+        <link rel="stylesheet" href="../css/style.css">
+        <script type="module" src="../js/matakuliah.js"></script>
+    </head>
+    <body class="dash">
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="brand">
+                    <span class="brand-mark"></span>
+                    <span class="brand-text">Le Planning</span>
+                </div>
+                <span class="role-badge">Admin</span>
+
+                <nav class="nav">
+                    <a class="nav-link" href="./dashboard-admin.html">Beranda</a>
+                    <a class="nav-link" href="./dosen.html">Dosen</a>
+                    <a class="nav-link" href="./mahasiswa.html">Mahasiswa</a>
+                    <a class="nav-link is-active" href="./matakuliah.html">Mata Kuliah</a>
+                    <a class="nav-link" href="./ruangan.html">Ruangan</a>
+                    <span class="nav-link" title="Belum tersedia">Import Excel</span>
+                </nav>
+
+                <button type="button" class="btn-ghost" id="logout">Keluar</button>
+            </div>
+        </header>
+
+        <main class="main">
+            <div class="page-head">
+                <h1 class="page-title">Mata Kuliah</h1>
+                <div class="page-actions">
+                    <input class="search-field" id="cari" type="search" placeholder="Cari nama mata kuliah">
+                    <button type="button" class="btn-danger" id="hapusBtn" disabled>Hapus Terpilih</button>
+                    <button type="button" class="btn-ghost">Import Excel</button>
+                    <button type="button" class="btn-primary" id="tambahBtn">Tambah Mata Kuliah</button>
+                </div>
+            </div>
+
+            <div class="alert" id="listError" role="alert" hidden>
+                <strong class="alert-title">Gagal memuat data</strong>
+                <span class="alert-body"></span>
+            </div>
+
+            <section class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th class="col-check">
+                                <input type="checkbox" id="pilihHalaman" aria-label="Pilih semua di halaman ini">
+                            </th>
+                            <th>Kode MK</th>
+                            <th>Nama Mata Kuliah</th>
+                            <th>SKS</th>
+                            <th>Jumlah Kelas</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+                <p class="table-empty" id="empty" hidden>Belum ada mata kuliah.</p>
+                <div class="pagination" id="pagination"></div>
+            </section>
+
+            <section class="form-panel" id="formPanel">
+                <h2 class="panel-title" id="panelTitle">Tambah Mata Kuliah</h2>
+
+                <div class="alert" id="formError" role="alert" hidden>
+                    <strong class="alert-title">Gagal menyimpan</strong>
+                    <span class="alert-body"></span>
+                </div>
+
+                <form id="formMataKuliah" novalidate>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="kodeMk">Kode MK</label>
+                            <input id="kodeMk" maxlength="10" placeholder="Contoh: AIF233102">
+                        </div>
+                        <div class="field">
+                            <label for="namaMk">Nama Mata Kuliah</label>
+                            <input id="namaMk" maxlength="100" placeholder="Nama mata kuliah">
+                        </div>
+                        <div class="field">
+                            <label for="sks">SKS</label>
+                            <input id="sks" type="number" min="1" inputmode="numeric" placeholder="2">
+                        </div>
+                    </div>
+
+                    <div class="alert alert-success" id="formSukses" role="status" hidden></div>
+
+                    <button type="submit" class="btn-primary" id="submitBtn">Simpan</button>
+                </form>
+            </section>
+        </main>
+    </body>
+</html>
