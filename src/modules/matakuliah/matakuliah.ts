@@ -9,7 +9,9 @@ export const mkRouter = Router();
 mkRouter.get("/", authenticate, requireRole("ADMIN", "MAHASISWA", "DOSEN"), async (req, res) => {
     const search = String(req.query.name ?? "").trim();
     const data = await db.matakuliah.findMany({
-        where: search ? { nama_mk: { contains: search } } : undefined
+        where: search ? { nama_mk: { contains: search } } : undefined,
+        select: { kode_mk: true, nama_mk: true, sks: true, _count: { select: { kelas: true } } },
+        orderBy: { nama_mk: "asc" }
     });
 
     res.json({ status: "success", data: data });

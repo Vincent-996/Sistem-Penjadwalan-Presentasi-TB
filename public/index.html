@@ -7,6 +7,7 @@ indx.html berperilaku sebagai router saja
     if (!res.ok) location.replace("/login.html");
     else {
         const { user } = await res.json();
-        location.replace(user.perlu_ganti_password ? "/change-password.html" : `/dashboard-${user.role.toLowerCase()}.html`);
+        const redirect = { ADMIN: "/Admin/dashboard-admin.html", DOSEN: "/Dosen/dashboard-dosen.html", MAHASISWA: "/Mahasiswa/dashboard-mahasiswa.html" };
+        location.replace(user.perlu_ganti_password ? "/change-password.html" : redirect[user.role]);
     }
 </script>
