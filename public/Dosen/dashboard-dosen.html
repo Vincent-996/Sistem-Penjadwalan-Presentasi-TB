@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <link rel="stylesheet" href="./css/style.css">
+        <link rel="stylesheet" href="../css/style.css">
     </head>
-    <body>
+    <body class = dash>
         <header class="topbar">
             <div class="topbar-inner">
                 <div class="brand">
@@ -19,10 +19,42 @@
                     <a class="nav-link" href="./matakuliah.html">Presentasi</a>
                
                 </nav>
-
-                <button type="button" class="btn-ghost" id="logout">Keluar</button>
+                <div class = btn-group>
+                    <a href="/change-password.html?mode=manual" class="btn-ghost" id="logout">Ganti Password</a>
+                    <button type="button" class="btn-ghost" id="logout">Keluar</button> 
+                </div>
+                
             </div>
         </header>
+        <main class="main">
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title">Dashboard Dosen</h1>
+        
+                </div>
+
+                <div class="page-actions">
+                    <a class="btn-ghost" href="./import.html">Jadwal Saya</a>
+                    <a class="btn-primary" href="./mahasiswa.html">Jadwalkan Presentasi</a>
+                </div>
+            </div>
+
+            <section class="identity">
+                <div>
+                    <p class="identity-name" id="userName"></p>
+                    <p class="identity-meta">
+                        <span id="userEmail"></span>
+                        <span id="periode"></span>
+                    </p>
+                </div>
+            </section>
+
+            <div class="alert" id="dashError" role="alert" hidden>
+                <strong class="alert-title">Gagal memuat data</strong>
+                <span class="alert-body">Ringkasan dasbor tidak dapat diambil. Coba muat ulang halaman.</span>
+            </div>
+
+        </main>
         <h1>Dasbor Dosen</h1>
         <p id="nama"></p>
         <script type="module">
@@ -31,6 +63,6 @@
             document.getElementById("nama").textContent = user.nama;
         </script>
 
-        <a class="btn-link" href="/change-password.html?mode=manual">Ganti Password</a>
+        
     </body>
 </html>
