@@ -1,17 +1,65 @@
 <!DOCTYPE html>
 <html>
     <head>
-
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Dasbor Mahasiswa — Le Planning</title>
+        <link rel="stylesheet" href="../css/style.css">
+        <script type="module" src="../js/dashboard-mahasiswa.js"></script>
     </head>
-    <body>
-        <h1 class = "dash ">Dasbor Admin</h1>
-        <p id="nama"></p>
-        <script type="module">
-            import { ambilUser } from "./js/guard.js";
-            const user = await ambilUser("ADMIN");
-            document.getElementById("nama").textContent = user.nama;
-        </script>
+    <body class="dash">
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="brand">
+                    <span class="brand-mark"></span>
+                    <span class="brand-text">Le Planning</span>
+                </div>
+                <span class="role-badge">Mahasiswa</span>
 
-        <a class="btn-link" href="/change-password.html?mode=manual">Ganti Password</a>
+                <nav class="nav">
+                    <a class="nav-link" href="./dashboard-mahasiswa.html">Dasbor</a>
+                    <a class="nav-link" href="./jadwal.html">Jadwal</a>
+                    <a class="nav-link" href="./kelompok.html">Kelas & Kelompok</a>
+                </nav>
+                <div class = "btn-group">
+                    <button type="button" class="btn-ghost" id="notifikasi">Notifikasi <span class="num">3</span></button>
+                    <button type="button" class="btn-ghost" id="logout">Keluar</button>
+                </div>
+                
+            </div>
+        </header>
+
+        <main class="main">
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title">Dashboard Mahasiswa</h1>
+                    <p class="page-sub">Ganjil 2026/2027</p>
+                </div>
+
+                <div class="page-actions">
+                    <a class="btn-ghost" href="./import.html">Import Excel</a>
+                    <a class="btn-primary" href="./mahasiswa.html">Tambah Akun</a>
+                </div>
+            </div>
+
+            <section class="identity">
+                <div>
+                    <p class="identity-name" id="userName"></p>
+                    <p class="identity-meta">
+                        <span id="userNPM"></span>
+                        <span id="userEmail"></span>
+                        <span id="periode"></span>
+                    </p>
+                </div>
+            </section>
+
+            <div class="alert" id="dashError" role="alert" hidden>
+                <strong class="alert-title">Gagal memuat data</strong>
+                <span class="alert-body">Ringkasan dasbor tidak dapat diambil. Coba muat ulang halaman.</span>
+            </div>
+
+            <section class="stats">
+            </section>
+        </main>
     </body>
 </html>
