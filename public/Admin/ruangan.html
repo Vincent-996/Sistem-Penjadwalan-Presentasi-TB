@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Ruangan — Le Planning</title>
+        <link rel="stylesheet" href="../css/style.css">
+        <script type="module" src="../js/ruangan.js"></script>
+    </head>
+    <body class="dash">
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="brand">
+                    <span class="brand-mark"></span>
+                    <span class="brand-text">Le Planning</span>
+                </div>
+                <span class="role-badge">Admin</span>
+
+                <nav class="nav">
+                    <a class="nav-link" href="./dashboard-admin.html">Beranda</a>
+                    <a class="nav-link" href="./dosen.html">Dosen</a>
+                    <a class="nav-link" href="./mahasiswa.html">Mahasiswa</a>
+                    <a class="nav-link" href="./matakuliah.html">Mata Kuliah</a>
+                    <a class="nav-link is-active" href="./ruangan.html">Ruangan</a>
+                </nav>
+
+                <button type="button" class="btn-ghost" id="logout">Keluar</button>
+            </div>
+        </header>
+
+        <main class="main">
+            <div class="page-head">
+                <h1 class="page-title">Ruangan</h1>
+                <div class="page-actions">
+                    <input class="search-field" id="cari" type="search" placeholder="Cari nama ruangan">
+                    <button type="button" class="btn-danger" id="hapusBtn" disabled>Hapus Terpilih</button>
+                    <button type="button" class="btn-ghost">Import Excel</button>
+                    <button type="button" class="btn-primary" id="tambahBtn">Tambah Ruangan</button>
+                </div>
+            </div>
+
+            <div class="alert" id="listError" role="alert" hidden>
+                <strong class="alert-title">Gagal memuat data</strong>
+                <span class="alert-body"></span>
+            </div>
+
+            <section class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th class="col-check">
+                                <input type="checkbox" id="pilihHalaman" aria-label="Pilih semua di halaman ini">
+                            </th>
+                            <th>Nama Ruangan</th>
+                            <th>Kapasitas</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+                <p class="table-empty" id="empty" hidden>Belum ada ruangan.</p>
+                <div class="pagination" id="pagination"></div>
+            </section>
+
+            <section class="form-panel" id="formPanel">
+                <h2 class="panel-title" id="panelTitle">Tambah Ruangan</h2>
+
+                <form id="formRuangan" novalidate>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="namaRuangan">Nama Ruangan</label>
+                            <input id="namaRuangan" maxlength="50" placeholder="Contoh: R.9121">
+                        </div>
+                        <div class="field">
+                            <label for="kapasitasRuangan">Kapasitas</label>
+                            <input id="kapasitasRuangan" type="number" min="1" inputmode="numeric" placeholder="Opsional">
+                        </div>
+                    </div>
+
+                    <div class="alert alert-success" id="formSukses" role="status" hidden></div>
+
+                    <div class="alert" id="formError" role="alert" hidden>
+                        <strong class="alert-title">Gagal menyimpan</strong>
+                        <span class="alert-body"></span>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="submitBtn">Simpan</button>
+                </form>
+            </section>
+        </main>
+    </body>
+</html>
