@@ -4,7 +4,7 @@ const SEMESTER = { GANJIL: "Ganjil", GENAP: "Genap" };
 const user = await ambilUser("DOSEN");
 
 const username = document.getElementById("userName");
-const NIP = document.getElementById("UserNIP");
+const NIP = document.getElementById("userNIP");
 const email = document.getElementById("userEmail");
 const periode = document.getElementById("periode");
 

@@ -2,7 +2,7 @@
 <html>
     <head>
         <link rel="stylesheet" href="../css/style.css">
-        <script type="module" src="../js/dashboard-dosen.js" defer></script>
+        <script type="module" src="../js/dashboard-dosen.js"></script>
     </head>
     <body class = dash>
         <header class="topbar">
@@ -21,7 +21,7 @@
                
                 </nav>
                 <div class = btn-group>
-                    <a href="/change-password.html?mode=manual" class="btn-ghost" id="logout">Ganti Password</a>
+                    <a href="/change-password.html?mode=manual" class="btn-ghost" id="gantiPassword">Ganti Password</a>
                     <button type="button" class="btn-ghost" id="logout">Keluar</button> 
                 </div>
                 
@@ -59,11 +59,6 @@
         </main>
         <h1>Dasbor Dosen</h1>
         <p id="nama"></p>
-        <script type="module">
-            import { ambilUser } from "./js/guard.js";
-            const user = await ambilUser("ADMIN");
-            document.getElementById("nama").textContent = user.nama;
-        </script>
 
         
     </body>
