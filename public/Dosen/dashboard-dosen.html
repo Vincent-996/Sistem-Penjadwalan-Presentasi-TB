@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <link rel="stylesheet" href="./css/style.css">
+    </head>
+    <body>
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="brand">
+                    <span class="brand-mark"></span>
+                    <span class="brand-text">Le Planning</span>
+                </div>
+                <span class="role-badge">Dosen</span>
+
+                <nav class="nav">
+                    <a class="nav-link is-active" href="./dashboard-admin.html">Beranda</a>
+                    <a class="nav-link" href="./dosen.html">Jadwal</a>
+                    <a class="nav-link" href="./mahasiswa.html">Kelas & Kelompok</a>
+                    <a class="nav-link" href="./matakuliah.html">Presentasi</a>
+               
+                </nav>
+
+                <button type="button" class="btn-ghost" id="logout">Keluar</button>
+            </div>
+        </header>
+        <h1>Dasbor Dosen</h1>
+        <p id="nama"></p>
+        <script type="module">
+            import { ambilUser } from "./js/guard.js";
+            const user = await ambilUser("ADMIN");
+            document.getElementById("nama").textContent = user.nama;
+        </script>
+
+        <a class="btn-link" href="/change-password.html?mode=manual">Ganti Password</a>
+    </body>
+</html>
