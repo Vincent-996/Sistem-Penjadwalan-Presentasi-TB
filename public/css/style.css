@@ -590,3 +590,77 @@ body.dash {
     width: 20px;
     height: 17px;
 }
+.dosen-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    align-items: stretch;
+}
+.dosen-box {
+    background: #fff;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 20px 22px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+    display: flex;
+    flex-direction: column;
+}
+.dosen-box h3 {
+    margin: 0 0 16px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+}
+.dosen-box .dosen-sub {
+    margin: -12px 0 18px;
+    font-size: 12.5px;
+    color: var(--muted);
+}
+.kelas-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    font-size: 13.5px;
+}
+.identifikasi-kelas {
+    color: var(--text);
+    font-weight: 400;
+}
+.abjad-kelas {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 4px;
+    background: #ECFDF3;
+    border: 1px solid #ABEFC6;
+    color: #067647;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+.waktu-mengajar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.tanggal-mengajar {
+    color: var(--text);
+    font-weight: 400;
+    min-width: 78px; 
+}
+.jam-mengajar {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    color: var(--muted);
+}
+.ruang-kelas {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    color: var(--muted);
+    flex-shrink: 0;
+}
