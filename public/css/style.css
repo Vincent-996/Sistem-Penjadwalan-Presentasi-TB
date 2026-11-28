@@ -604,3 +604,92 @@ span.nav-link:hover {
     width: 20px;
     height: 17px;
 }
+.konten_mahasiswa .top_row{
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+}
+.konten_mahasiswa h2{
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+.kelas_diikuti {
+    background-color: white;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 16px;
+    .daftar_kelas{
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        overflow: auto;
+    }
+    .class_card{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px;
+        background-color:var(--bg);
+        border: 1px solid var(--card-border);
+        border-radius: 8px;
+        height: 50px;
+        .class_code{
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--card-border);
+            background-color: #EEECE6;
+            border-radius: 5px;
+            font-weight: 500;
+        }
+    }
+}
+.pengingat_presentasi {
+    background-color: white;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 16px;
+    .daftar_presentasi{
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        overflow: auto;
+    }
+    .presentation_card {
+        gap: 5px;
+        display: flex;
+        flex-direction: column;
+        padding: 10px;
+        background-color:var(--bg);
+        border: 1px solid var(--card-border);
+        border-radius: 8px;
+        min-height: 50px;
+        .top{
+            color: var(--muted);
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+            font-size: 12px;
+        }
+        .matkul{
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .presentation_group{
+            color: var(--muted);
+            font-size: 12px;
+        }
+    }
+}
+.riwayat_presentasi {
+    background-color: white;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 16px;
+}
+.konten_mahasiswa .riwayat_presentasi .daftar_riwayat{
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+}
