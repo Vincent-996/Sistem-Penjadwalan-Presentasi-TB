@@ -608,6 +608,7 @@ span.nav-link:hover {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 10px;
+        margin-bottom: 10px;
 }
 .konten_mahasiswa h2{
     font-size: 14px;
@@ -690,6 +691,33 @@ span.nav-link:hover {
     padding: 16px;
 }
 .konten_mahasiswa .riwayat_presentasi .daftar_riwayat{
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+    font-size: 13px;
+    color: var(--muted);
+    border: 1px solid var(--card-border);
+    .riwayat_card{
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+        gap: 15px;
+        align-items: center;
+        justify-content: center;
+        padding: 5px;
+        min-height: 25px;
+        .tanggal_card{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+    }
+    .header_riwayat{
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+        align-items: center;
+        gap: 15px;
+        justify-content: center;
+        padding: 5px;
+        min-height: 25px;
+        background-color: var(--bg);
+
+    }
+
 }
