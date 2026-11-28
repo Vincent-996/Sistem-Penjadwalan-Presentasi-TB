@@ -11,7 +11,7 @@
 
 body {
     margin: 0;
-    font-family: "Segoe UI", system-ui, sans-serif;
+    font-family: Inter, "Segoe UI", system-ui, sans-serif;
     color: var(--text);
 }
 
@@ -128,6 +128,16 @@ body {
     color: var(--muted);
 }
 
+.alert {
+    margin: 0 0 12px;
+    padding: 8px 10px;
+    font-size: 12px;
+    border: 1px solid #FDA29B;
+    border-radius: 4px;
+    background: #FEF3F2;
+    color: #B42318;
+}
+
 .field input.is-error {
     border-color: #D92D20;
 }
@@ -138,7 +148,6 @@ body {
     border: 1px solid #F5C2C0;
     border-radius: 6px;
     background: #FDF3F3;
-    font-size: 12px;
 }
 
 .alert[hidden] {
@@ -429,6 +438,11 @@ body.dash {
 .btn-danger:disabled {
     opacity: .5;
     cursor: default;
+}
+
+span.nav-link:hover {
+    color: var(--muted);
+    background: transparent;
 }
 
 .table-wrap {

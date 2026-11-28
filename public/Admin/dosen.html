@@ -22,6 +22,7 @@
                     <a class="nav-link" href="./mahasiswa.html">Mahasiswa</a>
                     <a class="nav-link" href="./matakuliah.html">Mata Kuliah</a>
                     <a class="nav-link" href="./ruangan.html">Ruangan</a>
+                    <span class="nav-link" title="Belum tersedia">Import Excel</span>
                 </nav>
         
                 <button type="button" class="btn-ghost" id="logout">Keluar</button>
@@ -31,7 +32,6 @@
             <div class="page-head">
                 <h1 class="page-title">Daftar Dosen</h1>
                 <div class="page-actions">
-                    <input class="search-field" id="cari" type="search" placeholder="Cari nama, NIP, atau email">
                     <button type="button" class="btn-danger" id="hapusBtn" disabled>Hapus Terpilih</button>
                     <button type="button" class="btn-ghost">Import Excel</button>
                     <button type="button" class="btn-primary" id="tambahBtn">Tambah Dosen</button>
@@ -66,6 +66,11 @@
                 <h2 class="panel-title">Tambah Akun Dosen</h2>
                 <p class="panel-sub">Berikan password sementara untuk akun baru</p>
             
+                <div class="alert" id="formError" role="alert" hidden>
+                    <strong class="alert-title">Gagal membuat akun</strong>
+                    <span class="alert-body"></span>
+                </div>
+            
                 <form id="tambahForm" novalidate>
                     <div class="form-grid">
                         <div class="field">
@@ -87,11 +92,6 @@
                     </div>
             
                     <div class="alert alert-success" id="formSukses" role="status" hidden></div>
-
-                    <div class="alert" id="formError" role="alert" hidden>
-                        <strong class="alert-title">Gagal membuat akun</strong>
-                        <span class="alert-body"></span>
-                    </div>
             
                     <button type="submit" class="btn-primary">Buat Akun</button>
                 </form>
