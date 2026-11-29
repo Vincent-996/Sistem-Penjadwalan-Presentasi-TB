@@ -1,6 +1,6 @@
 generator client {
   provider = "prisma-client"
-  output = "../src/generated/prisma"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -30,8 +30,6 @@ enum Hari {
   RABU
   KAMIS
   JUMAT
-  SABTU
-  MINGGU
 }
 
 enum Slot {
@@ -50,82 +48,84 @@ enum JenisKegiatan {
 }
 
 model User {
-  id_user Int @id @default(autoincrement())
-  email String @unique @db.VarChar(100)
-  nama String @db.VarChar(100)
-  password_hash String @db.VarChar(100)
-  perlu_ganti_password Boolean @default(true)
-  role Role
-  waktu_dibuat DateTime @default(now())
+  id_user              Int      @id @default(autoincrement())
+  email                String   @unique @db.VarChar(100)
+  nama                 String   @db.VarChar(100)
+  password_hash        String   @db.VarChar(100)
+  perlu_ganti_password Boolean  @default(true)
+  role                 Role
+  waktu_dibuat         DateTime @default(now())
 
   mahasiswa Mahasiswa?
-  dosen Dosen?
-  admin Admin?
+  dosen     Dosen?
+  admin     Admin?
 }
 
 model Mahasiswa {
-  id_user Int @id
-  NPM String @unique @db.VarChar(10)
-  user User @relation(fields: [id_user], references: [id_user], onDelete: Cascade)
+  id_user Int    @id
+  NPM     String @unique @db.VarChar(10)
+  user    User   @relation(fields: [id_user], references: [id_user], onDelete: Cascade)
 
-  notifikasi Notifikasi[]
-  anggotaKelas AnggotaKelas[]
+  notifikasi      Notifikasi[]
+  anggotaKelas    AnggotaKelas[]
   anggotaKelompok AnggotaKelompok[]
 }
 
 model Dosen {
-  id_user Int @id
-  NIP String @unique @db.VarChar(10)
-  user User @relation(fields: [id_user], references: [id_user], onDelete: Cascade)
+  id_user Int    @id
+  NIP     String @unique @db.VarChar(10)
+  user    User   @relation(fields: [id_user], references: [id_user], onDelete: Cascade)
 
-  kelas Kelas[]
+  kelas          Kelas[]
   kegiatanKhusus KegiatanKhusus[]
 }
 
 model Admin {
-  id_user Int @id
-  user User @relation(fields: [id_user], references: [id_user], onDelete: Cascade)
+  id_user Int  @id
+  user    User @relation(fields: [id_user], references: [id_user], onDelete: Cascade)
 }
 
 model Matakuliah {
   kode_mk String @id @db.VarChar(10)
   nama_mk String @db.VarChar(100)
-  sks Int
+  sks     Int
 
-  kelas Kelas[]
+  kelas       Kelas[]
   jadwalUjian JadwalUjian[]
-  tugasBesar TugasBesar[]
+  tugasBesar  TugasBesar[]
 }
 
 model PeriodeAkademik {
-  id_periode Int @id @default(autoincrement())
-  tahun_ajaran String @db.VarChar(9)
-  semester Semester
+  id_periode      Int      @id @default(autoincrement())
+  tahun_ajaran    String   @db.VarChar(9)
+  semester        Semester
+  tgl_mulai_uts   DateTime @db.Date
+  tgl_selesai_uas DateTime @db.Date
 
-  kelas Kelas[]
+  kelas      Kelas[]
   tugasBesar TugasBesar[]
 
   @@unique([tahun_ajaran, semester])
 }
 
 model Ruangan {
-  id_ruangan Int @id @default(autoincrement())
-  nama_ruangan String @unique @db.VarChar(50)
+  id_ruangan        Int    @id @default(autoincrement())
+  nama_ruangan      String @unique @db.VarChar(50)
   kapasitas_ruangan Int?
 
-  jadwal Jadwal[]
-  jadwalP JadwalPresentasi[]
+  jadwal      Jadwal[]
+  jadwalP     JadwalPresentasi[]
   jadwalUjian JadwalUjian[]
-  kelas Kelas[]
+  kelas       Kelas[]
 }
 
 model JadwalPresentasi {
-  id_jadwalP Int @id @default(autoincrement())
-  tanggal DateTime @db.Date
-  jam_mulai DateTime @db.Time
+  id_jadwalP  Int      @id @default(autoincrement())
+  tanggal     DateTime @db.Date
+  jam_mulai   DateTime @db.Time
   jam_selesai DateTime @db.Time
-  id_ruangan Int
-  catatan String? @db.VarChar(255)
+  id_ruangan  Int
+  catatan     String?  @db.VarChar(255)
 
   ruangan Ruangan @relation(fields: [id_ruangan], references: [id_ruangan], onDelete: Restrict)
 
@@ -136,16 +136,16 @@ model JadwalPresentasi {
 }
 
 model JadwalUjian {
-  id_jadwal_ujian Int @id @default(autoincrement())
-  kode_mk String @db.VarChar(10)
-  jenis JenisUjian
-  tanggal DateTime @db.Date
-  jam_mulai DateTime @db.Time
-  jam_selesai DateTime @db.Time
-  id_ruangan Int
+  id_jadwal_ujian Int        @id @default(autoincrement())
+  kode_mk         String     @db.VarChar(10)
+  jenis           JenisUjian
+  tanggal         DateTime   @db.Date
+  jam_mulai       DateTime   @db.Time
+  jam_selesai     DateTime   @db.Time
+  id_ruangan      Int
 
   mataKuliah Matakuliah @relation(fields: [kode_mk], references: [kode_mk], onDelete: Cascade)
-  ruangan Ruangan @relation(fields: [id_ruangan], references: [id_ruangan], onDelete: Restrict)
+  ruangan    Ruangan    @relation(fields: [id_ruangan], references: [id_ruangan], onDelete: Restrict)
 
   kegiatanKhusus KegiatanKhusus[]
 
@@ -154,13 +154,13 @@ model JadwalUjian {
 }
 
 model Notifikasi {
-  id_notifikasi Int @id @default(autoincrement())
-  status_dibaca Boolean @default(false)
-  waktu_dibuat DateTime @default(now())
-  pesan String @db.VarChar(255)
+  id_notifikasi   Int       @id @default(autoincrement())
+  status_dibaca   Boolean   @default(false)
+  waktu_dibuat    DateTime  @default(now())
+  pesan           String    @db.VarChar(255)
   tipe_notifikasi notifType
-  judul String @db.VarChar(50)
-  id_mahasiswa Int
+  judul           String    @db.VarChar(50)
+  id_mahasiswa    Int
 
   mahasiswa Mahasiswa @relation(fields: [id_mahasiswa], references: [id_user], onDelete: Cascade)
 
@@ -169,26 +169,26 @@ model Notifikasi {
 }
 
 model Kelas {
-  id_kelas Int @id @default(autoincrement())
-  kode_mk String @db.VarChar(10)
-  id_periode Int
-  nama_kelas String @db.VarChar(5)
-  kuota Int
-  id_dosen Int
-  id_ruangan Int?
-  statusSlotKelompok Slot @default(TUTUP)
-  deadlineKelompok DateTime?
+  id_kelas           Int       @id @default(autoincrement())
+  kode_mk            String    @db.VarChar(10)
+  id_periode         Int
+  nama_kelas         String    @db.VarChar(5)
+  kuota              Int
+  id_dosen           Int
+  id_ruangan         Int?
+  statusSlotKelompok Slot      @default(BUKA)
+  deadlineKelompok   DateTime?
 
-  mataKuliah Matakuliah @relation(fields: [kode_mk], references: [kode_mk], onDelete: Cascade)
+  mataKuliah   Matakuliah      @relation(fields: [kode_mk], references: [kode_mk], onDelete: Cascade)
   periodeAkdem PeriodeAkademik @relation(fields: [id_periode], references: [id_periode], onDelete: Restrict)
-  dosen Dosen @relation(fields: [id_dosen], references: [id_user], onDelete: Restrict)
-  ruangan Ruangan? @relation(fields: [id_ruangan], references: [id_ruangan], onDelete: SetNull)
+  dosen        Dosen           @relation(fields: [id_dosen], references: [id_user], onDelete: Restrict)
+  ruangan      Ruangan?        @relation(fields: [id_ruangan], references: [id_ruangan], onDelete: SetNull)
 
-  anggotaKelas AnggotaKelas[]
+  anggotaKelas    AnggotaKelas[]
   anggotaKelompok AnggotaKelompok[]
-  kelompok Kelompok[]
-  jadwal Jadwal[]
-  kegiatanKhusus KegiatanKhusus[]
+  kelompok        Kelompok[]
+  jadwal          Jadwal[]
+  kegiatanKhusus  KegiatanKhusus[]
 
   @@unique([kode_mk, id_periode, nama_kelas])
   @@index([id_dosen])
@@ -196,22 +196,23 @@ model Kelas {
 }
 
 model AnggotaKelas {
-  @@id([id_mahasiswa, id_kelas])
   id_mahasiswa Int
-  id_kelas Int
+  id_kelas     Int
 
   mahasiswa Mahasiswa @relation(fields: [id_mahasiswa], references: [id_user], onDelete: Cascade)
-  kelas Kelas @relation(fields: [id_kelas], references: [id_kelas], onDelete: Cascade)
+  kelas     Kelas     @relation(fields: [id_kelas], references: [id_kelas], onDelete: Cascade)
+
+  @@id([id_mahasiswa, id_kelas])
 }
 
 model Kelompok {
-  id_kelompok Int @id @default(autoincrement())
-  nama_kelompok String @db.VarChar(50)
-  id_kelas Int
+  id_kelompok    Int    @id @default(autoincrement())
+  nama_kelompok  String @db.VarChar(50)
+  id_kelas       Int
   kuota_kelompok Int
-  id_jadwalP Int?
+  id_jadwalP     Int?
 
-  kelas Kelas @relation(fields: [id_kelas], references: [id_kelas], onDelete: Cascade)
+  kelas   Kelas             @relation(fields: [id_kelas], references: [id_kelas], onDelete: Cascade)
   jadwalP JadwalPresentasi? @relation(fields: [id_jadwalP], references: [id_jadwalP], onDelete: SetNull)
 
   anggotaKelompok AnggotaKelompok[]
@@ -220,27 +221,27 @@ model Kelompok {
 }
 
 model AnggotaKelompok {
-  @@id([id_mahasiswa, id_kelompok])
   id_mahasiswa Int
-  id_kelompok Int
-  id_kelas Int
+  id_kelompok  Int
+  id_kelas     Int
 
   mahasiswa Mahasiswa @relation(fields: [id_mahasiswa], references: [id_user], onDelete: Cascade)
-  kelompok Kelompok @relation(fields: [id_kelompok], references: [id_kelompok], onDelete: Cascade)
-  kelas Kelas @relation(fields: [id_kelas], references: [id_kelas], onDelete: Cascade)
+  kelompok  Kelompok  @relation(fields: [id_kelompok], references: [id_kelompok], onDelete: Cascade)
+  kelas     Kelas     @relation(fields: [id_kelas], references: [id_kelas], onDelete: Cascade)
 
+  @@id([id_mahasiswa, id_kelompok])
   @@unique([id_mahasiswa, id_kelas])
 }
 
 model Jadwal {
-  id_jadwal Int @id @default(autoincrement())
-  id_kelas Int
-  id_ruangan Int
-  hari Hari
-  jam_mulai DateTime @db.Time()
+  id_jadwal   Int      @id @default(autoincrement())
+  id_kelas    Int
+  id_ruangan  Int
+  hari        Hari
+  jam_mulai   DateTime @db.Time()
   jam_selesai DateTime @db.Time()
 
-  kelas Kelas @relation(fields: [id_kelas], references: [id_kelas], onDelete: Cascade)
+  kelas   Kelas   @relation(fields: [id_kelas], references: [id_kelas], onDelete: Cascade)
   ruangan Ruangan @relation(fields: [id_ruangan], references: [id_ruangan], onDelete: Restrict)
 
   kegiatanKhusus KegiatanKhusus[]
@@ -251,32 +252,37 @@ model Jadwal {
 }
 
 model KegiatanKhusus {
-  id_kegiatan Int @id @default(autoincrement())
-  id_dosen Int
-  jenis JenisKegiatan
-  tanggal DateTime @db.Date
-  jam_mulai DateTime @db.Time
-  jam_selesai DateTime @db.Time
-  id_kelas Int?
-  id_jadwal Int?
+  id_kegiatan     Int           @id @default(autoincrement())
+  id_dosen        Int
+  jenis           JenisKegiatan
+  tanggal         DateTime      @db.Date
+  jam_mulai       DateTime      @db.Time
+  jam_selesai     DateTime      @db.Time
+  id_kelas        Int?
+  id_jadwal       Int?
   id_jadwal_ujian Int?
 
-  dosen Dosen @relation(fields: [id_dosen], references: [id_user], onDelete: Cascade)
-  kelas Kelas? @relation(fields: [id_kelas], references: [id_kelas], onDelete: Cascade)
-  jadwal Jadwal? @relation(fields: [id_jadwal], references: [id_jadwal], onDelete: SetNull)
+  dosen       Dosen        @relation(fields: [id_dosen], references: [id_user], onDelete: Cascade)
+  kelas       Kelas?       @relation(fields: [id_kelas], references: [id_kelas], onDelete: Cascade)
+  jadwal      Jadwal?      @relation(fields: [id_jadwal], references: [id_jadwal], onDelete: SetNull)
   jadwalUjian JadwalUjian? @relation(fields: [id_jadwal_ujian], references: [id_jadwal_ujian], onDelete: SetNull)
 
   @@index([id_dosen, tanggal])
 }
 
 model TugasBesar {
-  id_tugas_besar Int @id @default(autoincrement())
-  kode_mk String @db.VarChar(10)
-  id_periode Int
-  judul String? @db.VarChar(120)
+  id_tugas_besar Int     @id @default(autoincrement())
+  kode_mk        String  @db.VarChar(10)
+  id_periode     Int
+  judul          String? @db.VarChar(120)
 
-  mataKuliah Matakuliah @relation(fields: [kode_mk], references: [kode_mk], onDelete: Cascade)
-  periode PeriodeAkademik @relation(fields: [id_periode], references: [id_periode], onDelete: Cascade)
+  mataKuliah Matakuliah      @relation(fields: [kode_mk], references: [kode_mk], onDelete: Cascade)
+  periode    PeriodeAkademik @relation(fields: [id_periode], references: [id_periode], onDelete: Cascade)
 
   @@unique([kode_mk, id_periode])
+}
+
+model HariLibur {
+  tanggal    DateTime @id @db.Date
+  keterangan String   @db.VarChar(100)
 }

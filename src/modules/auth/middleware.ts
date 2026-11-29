@@ -1,6 +1,12 @@
 import type { Request, Response, NextFunction } from "express";
 import "dotenv/config"
 import jwt from 'jsonwebtoken';
+import { Role } from "../../generated/prisma/enums.js";
+
+// Mengecek apakah role yang dicek lewat jwt itu merupakan role yang valid
+function isRole(v: unknown): v is Role {
+    return typeof v === "string" && (Object.values(Role) as string[]).includes(v);
+}
 
 // Auth middleware untuk bridging dari login request ke handler setelah sukses
 export function authenticate(req: Request, res: Response, next: NextFunction) {
@@ -18,18 +24,21 @@ export function authenticate(req: Request, res: Response, next: NextFunction) {
     }
 
     try {
-        const valid = jwt.verify(token, secret);
-        (req as any).user = valid;
-        next();
+        const payload = jwt.verify(token, secret);
+        if (typeof payload === "string" || typeof payload.id_user !== "number" || !isRole(payload.role)) throw new Error("payload tidak sah");
+        req.user = { id_user: payload.id_user, role: payload.role };
     } catch {
         res.status(401).json({ status: "error", message: "token tidak valid." });
+        return;
     }
+
+    next();
 }
 
 // Middleware pengecekan hak akses, sebelum mengakses sebuah endpoint
 export function requireRole(...valid: string[]) {
     return (req: Request, res: Response, next: NextFunction) => {
-        const user = (req as any).user;
+        const user = req.user;
 
         // Handling jika user tidak ada, atau tidak lengkap dari hasil authentication
         if (!user || !user.role) {
@@ -45,4 +54,10 @@ export function requireRole(...valid: string[]) {
 
         next();
     }
+}
+
+// Helper untuk mengecek user setiap kali ada request
+export function currentUser(req: Request) {
+    if (!req.user) throw Object.assign(new Error("belum terautentikasi"), { status: 401 });
+    return req.user;
 }
