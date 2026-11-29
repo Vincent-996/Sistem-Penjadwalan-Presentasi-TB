@@ -694,13 +694,14 @@ span.nav-link:hover {
     font-size: 13px;
     border: 1px solid var(--card-border);
     .riwayat_card{
+        border: 1px solid var(--card-border);
         display: grid;
         grid-template-columns: 1.5fr 2fr 1fr 1fr 1fr;
         gap: 15px;
         align-items: center;
         justify-content: center;
         padding: 5px;
-        min-height: 25px;
+        min-height: 40px;
         .tanggal_card{
             display: flex;
             align-items: center;
@@ -708,6 +709,7 @@ span.nav-link:hover {
         }
     }
     .header_riwayat{
+        border: 1px solid var(--card-border);
         color: var(--muted);
         display: grid;
         grid-template-columns: 1.5fr 2fr 1fr 1fr 1fr;
@@ -715,7 +717,7 @@ span.nav-link:hover {
         gap: 15px;
         justify-content: center;
         padding: 5px;
-        min-height: 25px;
+        min-height: 36px;
         background-color: var(--bg);
 
     }
