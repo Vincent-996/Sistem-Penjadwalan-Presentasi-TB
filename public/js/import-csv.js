@@ -23,16 +23,16 @@ const csvHeaders =
 {
     "nama,nip,email": "dosen",
     "nama,npm,email": "mahasiswa",
-    "nama,kapasitas": "ruangan",
-    "kode mk,nama mk,jumlah kelas": "matakuliah"
+    "nama_ruangan,kapasitas_ruangan": "ruangan",
+    "kode_mk,nama_mk,sks": "matakuliah"
 };
 
 const tableHeaders =
 {
-    "dosen": ["Nama", "NIP", "Email"],
-    "mahasiswa": ["Nama", "NPM", "Email"],
-    "ruangan": ["Nama ruangan", "Kapasitas"],
-    "matakuliah": ["Kode MK", "Nama Mata Kuliah", "SKS", "Jumlah Kelas"]
+    "dosen": ["nama", "nip", "email"],
+    "mahasiswa": ["nama", "npm", "email"],
+    "ruangan": ["nama_ruangan", "kapasitas_ruangan"],
+    "matakuliah": ["kode_mk", "nama_mata_kuliah", "sks"]
 }
 
 const popupHeaders = {};
@@ -53,16 +53,51 @@ popupSection.innerHTML =
 <button class="btn-primary">Import</button>
 <button class="btn-ghost">Cancel</button>
 </div>`;
+const confirmImport = popupSection.querySelector(".btn-primary");
 const thead = popupSection.querySelector("thead");
 const tbody = popupSection.querySelector("tbody");
 let lines, category;
-popupSection.querySelector(".btn-primary").addEventListener("click", () =>
+confirmImport.addEventListener("click", async () =>
 {
+    confirmImport.textContent = "Memproses...";
+    let res;
+    const targetAPI = (category === "dosen" || category === "mahasiswa") ? "user" : category;
+
+    let i, j;
     // insert to db
-    // showAlert jika database return error
+    for (i = 1; i < lines.length; i++)
+    {
+        const body = {};
+        const line = lines[i].split(",");
+        for (j = 0; j < tableHeaders[category].length; j++)
+        {
+            body[tableHeaders[category][j]] = line[j] ? line[j] : null;
+        }
+
+        if (category === "dosen")
+        {
+            body.role = "DOSEN";
+            body.password = "placeholder";
+        }
+        else if (category === "mahasiswa")
+        {
+            body.role = "MAHASISWA";
+            body.password = "placeholder";
+        }
+
+        res = await fetch(`/api/${targetAPI}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+
+        const log = await res.json();
+        console.log(log.message);
+        if (res.status === 401) { location.replace("/login.html"); return; }
+    }
 
     popupSection.remove();
-    window.location.href("./${category}.html");
+    window.location.href = `./${category}.html`;
 });
 popupSection.querySelector(".btn-ghost").addEventListener("click", () =>
 {
@@ -82,13 +117,23 @@ Object.keys(tableHeaders).forEach(key =>
     popupHeaders[key] = tr;
 });
 
+let validHeaders = "";
+let separator = "";
+Object.keys(csvHeaders).forEach(key =>
+{
+    validHeaders += `${separator}"${key}"`;
+    separator = ", ";
+});
+
+
 async function readCSV()
 {
     try
     {
         const [fileHandle] = await window.showOpenFilePicker(pickerOpts);
         const file = await fileHandle.getFile();
-        if (file.size > 5 * 1024 * 1024)
+        // 5 MB = 5 * 1024 * 1024 B = 5242880 B
+        if (file.size > 5242880)
         {
             showAlert(listError, new Error("File size exceeds 5 MB"));
             return false;
@@ -111,15 +156,17 @@ function previewImportedData(lines)
     thead.appendChild(popupHeaders[category]);
     tbody.innerHTML = "";
 
-    for (let i = 1; i < lines.length; i++)
+    let i, j;
+    for (i = 1; i < lines.length; i++)
     {
         const row = document.createElement("tr");
-        lines[i].split(",").forEach(value =>
+        const line = lines[i].split(",");
+        for (j = 0; j < tableHeaders[category].length; j++)
         {
             const cell = document.createElement("td");
-            cell.textContent = value;
+            cell.textContent = line[j];
             row.appendChild(cell);
-        });
+        };
         tbody.appendChild(row);
     }
 
@@ -135,6 +182,6 @@ export async function identifyCSV()
         lines[0] = lines[0].toLowerCase();
         console.log(lines[0]);
         if (csvHeaders[lines[0]]) previewImportedData(lines);
-        else showAlert(listError, new Error("Invalid CSV header"));
+        else showAlert(listError, new Error(`Header CSV tidak valid. Header yang valid: ${validHeaders}`));
     }
 }
