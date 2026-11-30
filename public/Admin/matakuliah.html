@@ -22,6 +22,7 @@
                     <a class="nav-link" href="./mahasiswa.html">Mahasiswa</a>
                     <a class="nav-link is-active" href="./matakuliah.html">Mata Kuliah</a>
                     <a class="nav-link" href="./ruangan.html">Ruangan</a>
+                    <span class="nav-link" title="Belum tersedia">Import Excel</span>
                 </nav>
 
                 <button type="button" class="btn-ghost" id="logout">Keluar</button>
@@ -34,7 +35,7 @@
                 <div class="page-actions">
                     <input class="search-field" id="cari" type="search" placeholder="Cari nama mata kuliah">
                     <button type="button" class="btn-danger" id="hapusBtn" disabled>Hapus Terpilih</button>
-                    <button type="button" class="btn-ghost">Import Excel</button>
+                    <button type="button" class="btn-ghost" id="importBtn">Import Excel</button>
                     <button type="button" class="btn-primary" id="tambahBtn">Tambah Mata Kuliah</button>
                 </div>
             </div>
@@ -67,6 +68,11 @@
             <section class="form-panel" id="formPanel">
                 <h2 class="panel-title" id="panelTitle">Tambah Mata Kuliah</h2>
 
+                <div class="alert" id="formError" role="alert" hidden>
+                    <strong class="alert-title">Gagal menyimpan</strong>
+                    <span class="alert-body"></span>
+                </div>
+
                 <form id="formMataKuliah" novalidate>
                     <div class="form-grid">
                         <div class="field">
@@ -84,11 +90,6 @@
                     </div>
 
                     <div class="alert alert-success" id="formSukses" role="status" hidden></div>
-
-                    <div class="alert" id="formError" role="alert" hidden>
-                        <strong class="alert-title">Gagal menyimpan</strong>
-                        <span class="alert-body"></span>
-                    </div>
 
                     <button type="submit" class="btn-primary" id="submitBtn">Simpan</button>
                 </form>

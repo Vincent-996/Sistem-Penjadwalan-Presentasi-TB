@@ -1,4 +1,5 @@
 import { ambilUser } from "./guard.js";
+import { identifyCSV } from "./import-csv.js";
 const PER_HALAMAN = 10;
 await ambilUser("ADMIN");
 
@@ -13,11 +14,9 @@ const formSukses = document.getElementById("formSukses");
 const form = document.getElementById("tambahForm");
 const formPanel = document.getElementById("formPanel");
 const namaInput = document.getElementById("nama");
-const cari = document.getElementById("cari");
 
 let data = [];
 let halaman = 1;
-let kataCari = "";
 const terpilih = new Set();
 
 function showAlert(element, message) {
@@ -38,14 +37,9 @@ function createCell(teks) {
     return cell;
 }
 
-function visibleRows() {
-    if (!kataCari) return data;
-    return data.filter((user) => user.nama.toLowerCase().includes(kataCari) || user.email.toLowerCase().includes(kataCari) || (user.mahasiswa ? user.mahasiswa.NPM : "").toLowerCase().includes(kataCari));
-}
-
 function pageRows() {
     const mulai = (halaman - 1) * PER_HALAMAN;
-    return visibleRows().slice(mulai, mulai + PER_HALAMAN);
+    return data.slice(mulai, mulai + PER_HALAMAN);
 }
 
 function pageButton(label, aktif, aksi) {
@@ -59,7 +53,7 @@ function pageButton(label, aktif, aksi) {
 }
 
 function renderPagination() {
-    const total = Math.max(1, Math.ceil(visibleRows().length / PER_HALAMAN));
+    const total = Math.max(1, Math.ceil(data.length / PER_HALAMAN));
     const info = document.createElement("span");
     info.className = "page-info";
     info.textContent = `Halaman ${halaman} dari ${total}`;
@@ -99,9 +93,7 @@ function render() {
         tbody.append(row);
     }
 
-    empty.textContent = data.length === 0 ? "Belum ada akun mahasiswa." : "Tidak ada akun yang cocok.";
-    empty.hidden = baris.length !== 0;
-
+    empty.hidden = data.length !== 0;
     hapusBtn.disabled = terpilih.size === 0;
     pilihHalaman.disabled = baris.length === 0;
     pilihHalaman.checked = baris.length > 0 && baris.every((user) => terpilih.has(user.id_user));
@@ -172,12 +164,6 @@ hapusBtn.addEventListener("click", async () => {
     }
 });
 
-cari.addEventListener("input", () => {
-    kataCari = cari.value.trim().toLowerCase();
-    halaman = 1;
-    render();
-});
-
 document.getElementById("tambahBtn").addEventListener("click", () => {
     formPanel.scrollIntoView({ behavior: "smooth", block: "start" });
     namaInput.focus({ preventScroll: true });
@@ -238,5 +224,7 @@ document.getElementById("logout").addEventListener("click", async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     location.replace("/login.html");
 });
+
+document.getElementById("importBtn").addEventListener("click", identifyCSV);
 
 await load();
