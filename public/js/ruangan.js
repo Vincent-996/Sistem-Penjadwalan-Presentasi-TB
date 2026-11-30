@@ -1,4 +1,5 @@
 import { ambilUser } from "./guard.js";
+import { identifyCSV } from "./import-csv.js";
 const PER_HALAMAN = 10;
 await ambilUser("ADMIN");
 
@@ -281,5 +282,7 @@ document.getElementById("logout").addEventListener("click", async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     location.replace("/login.html");
 });
+
+document.getElementById("importBtn").addEventListener("click", identifyCSV);
 
 await load();
