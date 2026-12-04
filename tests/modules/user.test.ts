@@ -314,8 +314,6 @@ describe("delete /", () => {
     it("admin mendelete user dengan id-id tertentu", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
 
-        const iii = {ids: ["1", "2"]};
-
         const res = await request(app)
             .delete("/")
             .set("Cookie", `token=${token}`)
@@ -337,8 +335,6 @@ describe("delete /", () => {
 
     it("non-admin mendelete user dengan id-id tertentu", async () => {
         const token = makeToken({ id_user: 3, role: "MAHASISWA"});
-
-        const iii = {ids: ["1", "2"]};
 
         const res = await request(app)
             .delete("/")
