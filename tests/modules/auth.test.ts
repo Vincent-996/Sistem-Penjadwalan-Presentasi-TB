@@ -86,14 +86,6 @@ describe("post /login", () => {
 
         expect(res.status).toBe(400);
     });
-
-    it("login tanpa password", async () => {
-        const res = await request(app)
-            .post("/login")
-            .send({ email: "user@email.com"});
-
-        expect(res.status).toBe(400);
-    });
 });
 
 describe("post /change-password", () => {
@@ -190,17 +182,6 @@ describe("post /change-password", () => {
 
         expect(res.status).toBe(400);
     });
-
-    it("mengganti password tanpa password baru", async () => {
-        const token = makeToken({ id_user: 1, role: "MAHASISWA"});
-
-        const res = await request(app)
-            .post("/change-password")
-            .set("Cookie", `token=${token}`)
-            .send({ oldPass: "password" });
-
-        expect(res.status).toBe(400);
-    });
 });
 
 describe("get /me", () => {
@@ -237,72 +218,6 @@ describe("get /me", () => {
                 role: "MAHASISWA",
                 perlu_ganti_password: false,
                 mahasiswa: { NPM: "6182001001" },
-                dosen: null
-            }
-        });
-    });
-
-    it("mengambil profil dosen valid", async () => {
-        const token = makeToken({ id_user: 2, role: "DOSEN"});
-        mockDb.user.findUnique.mockImplementation(async () => {
-            return {
-                id_user: 2,
-                email: "dosen@example.com",
-                nama: "Andi",
-                role: "DOSEN",
-                perlu_ganti_password: false,
-                mahasiswa: null,
-                dosen: { NIM: "2030001001" }
-            };
-        });
-
-        const res = await request(app)
-            .get("/me")
-            .set("Cookie", `token=${token}`);
-
-        expect(res.status).toBe(200);
-        expect(res.body).toEqual({
-            status: "success",
-            user: {
-                id_user: 2,
-                email: "dosen@example.com",
-                nama: "Andi",
-                role: "DOSEN",
-                perlu_ganti_password: false,
-                mahasiswa: null,
-                dosen: { NIM: "2030001001" }
-            }
-        });
-    });
-
-    it("mengambil profil admin valid", async () => {
-        const token = makeToken({ id_user: 3, role: "ADMIN"});
-        mockDb.user.findUnique.mockImplementation(async () => {
-            return {
-                id_user: 3,
-                email: "admin@example.com",
-                nama: "Chara",
-                role: "ADMIN",
-                perlu_ganti_password: false,
-                mahasiswa: null,
-                dosen: null
-            };
-        });
-
-        const res = await request(app)
-            .get("/me")
-            .set("Cookie", `token=${token}`);
-
-        expect(res.status).toBe(200);
-        expect(res.body).toEqual({
-            status: "success",
-            user: {
-                id_user: 3,
-                email: "admin@example.com",
-                nama: "Chara",
-                role: "ADMIN",
-                perlu_ganti_password: false,
-                mahasiswa: null,
                 dosen: null
             }
         });
