@@ -1145,8 +1145,6 @@ body.dash {
     color: #B42318;
     font-size: 12px;
 }
-
-/* Kotak peringatan bentrok (REQ-42 & NFR-06) */
 .conflict-box {
     padding: 10px 12px;
     border-radius: 6px;
