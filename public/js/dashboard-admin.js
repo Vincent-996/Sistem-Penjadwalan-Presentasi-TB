@@ -1,5 +1,5 @@
 import { ambilUser } from "./guard.js";
-
+import { identifyCSV } from "./import-csv.js";
 const SEMESTER = { GANJIL: "Ganjil", GENAP: "Genap" };
 const user = await ambilUser("ADMIN");
 
@@ -40,3 +40,5 @@ logoutBtn.addEventListener("click", async() => {
     await fetch("/api/auth/logout", { method: "POST" });
     location.replace("/login.html");
 });
+
+document.getElementById("importBtn").addEventListener("click", identifyCSV);
