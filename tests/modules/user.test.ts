@@ -313,13 +313,18 @@ describe("delete /", () => {
 
     it("admin mendelete user dengan id-id tertentu", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
+        mockDb.user.deleteMany.mockResolvedValue({count: 2});
 
         const res = await request(app)
             .delete("/")
             .set("Cookie", `token=${token}`)
-            .send({ids: ["1", "2"]});
+            .send({ids: [1, 2]});
 
-        expect(res.status).toBe(200);
+        
+        expect(res.body).toEqual({
+            status: "success",
+            jumlah: 2
+        });
     });
 
     it("admin mendelete user dengan id tunggal tanpa array", async () => {
@@ -328,7 +333,7 @@ describe("delete /", () => {
         const res = await request(app)
             .delete("/")
             .set("Cookie", `token=${token}`)
-            .send({ids: ["1", "2"]});
+            .send({ids: 1});
 
         expect(res.status).toBe(400);
     });
