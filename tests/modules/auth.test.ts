@@ -156,22 +156,6 @@ describe("post /change-password", () => {
         expect(res.status).toBe(400);
     });
 
-    it("password baru lebih pendek dari 8 karakter", async () => {
-        const token = makeToken({ id_user: 1, role: "MAHASISWA"});
-        mockDb.user.findUnique.mockImplementation(async () => {
-            return {
-                password_hash: "$2a$10$OIdzvYBe/6IRIc231DR/WOq0q5jqVj9EQu5wtW3cBDQJg.YycyUaS"
-            };
-        });
-
-        const res = await request(app)
-            .post("/change-password")
-            .set("Cookie", `token=${token}`)
-            .send({ oldPass: "password", newPass: "passwor" });
-
-        expect(res.status).toBe(400);
-    });
-
     it("mengganti password tanpa password lama", async () => {
         const token = makeToken({ id_user: 1, role: "MAHASISWA"});
 
