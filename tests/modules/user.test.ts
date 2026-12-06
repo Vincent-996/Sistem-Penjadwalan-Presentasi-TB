@@ -155,6 +155,23 @@ describe("post /", () => {
         expect(res.status).toBe(409);
     });
 
+    it("membuat profil admin baru", async () => {
+        const token = makeToken({ id_user: 3, role: "ADMIN"});
+        mockDb.user.findUnique.mockResolvedValue(null);
+
+        const res = await request(app)
+            .post("/")
+            .set("Cookie", `token=${token}`)
+            .send({ 
+                email: "admin@email.com",
+                nama: "Chara",
+                password: "placeholder",
+                role: "ADMIN"
+            });
+        
+        expect(res.status).toBe(201);
+    });
+
     it("email sudah ada", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
         mockDb.user.findUnique.mockResolvedValue({});
