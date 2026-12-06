@@ -38,7 +38,7 @@ describe("post /login", () => {
             return {
                 role: "MAHASISWA",
                 password_hash: "$2a$10$OIdzvYBe/6IRIc231DR/WOq0q5jqVj9EQu5wtW3cBDQJg.YycyUaS",
-                perlu_ganti_password: true
+                perlu_ganti_password: false
             };
         });
 
@@ -49,7 +49,7 @@ describe("post /login", () => {
         expect(res.status).toBe(200);
         expect(res.body).toEqual({
             role: "MAHASISWA",
-            perlu_ganti_password: true,
+            perlu_ganti_password: false,
             status: "success"
         });
     });
