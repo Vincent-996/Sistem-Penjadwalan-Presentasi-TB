@@ -54,7 +54,7 @@ describe("post /login", () => {
         });
     });
 
-    it("login tanpa email", async () => {
+    it("email kosong", async () => {
         const res = await request(app)
             .post("/login")
             .send({ password: "password"});
@@ -62,7 +62,7 @@ describe("post /login", () => {
         expect(res.status).toBe(400);
     });
 
-    it("login dengan email tidak terdaftar", async () => {
+    it("email tidak terdaftar", async () => {
         mockDb.user.findUnique.mockImplementation(async () => {
             return null;
         });
@@ -74,7 +74,7 @@ describe("post /login", () => {
         expect(res.status).toBe(401);
     });
 
-    it("login dengan password salah", async () => {
+    it("password salah", async () => {
         mockDb.user.findUnique.mockImplementation(async () => {
             return {
                 role: "MAHASISWA",
@@ -90,7 +90,7 @@ describe("post /login", () => {
         expect(res.status).toBe(401);
     });
 
-    it("login tanpa setting secret", async () => {
+    it("secret belum diset", async () => {
         delete process.env.JWT_SECRET;
 
         mockDb.user.findUnique.mockImplementation(async () => {
