@@ -28,7 +28,10 @@ app.use(cookieParser());
 app.use(authRouter);
 
 describe("post /login", () => {
-    beforeEach(() => { vi.clearAllMocks(); });
+    beforeEach(() => {
+        vi.clearAllMocks();
+        process.env.JWT_SECRET = secret;
+    });
 
     it("login dengan kredensial valid", async () => {
         mockDb.user.findUnique.mockImplementation(async () => {
@@ -51,6 +54,26 @@ describe("post /login", () => {
         });
     });
 
+    it("login tanpa email", async () => {
+        const res = await request(app)
+            .post("/login")
+            .send({ password: "password"});
+
+        expect(res.status).toBe(400);
+    });
+
+    it("login dengan email tidak terdaftar", async () => {
+        mockDb.user.findUnique.mockImplementation(async () => {
+            return null;
+        });
+
+        const res = await request(app)
+            .post("/login")
+            .send({ email: "user@gmail.com", password: "password"});
+
+        expect(res.status).toBe(401);
+    });
+
     it("login dengan password salah", async () => {
         mockDb.user.findUnique.mockImplementation(async () => {
             return {
@@ -67,24 +90,34 @@ describe("post /login", () => {
         expect(res.status).toBe(401);
     });
 
-    it("login dengan email tidak terdaftar", async () => {
+    it("login tanpa setting secret", async () => {
+        delete process.env.JWT_SECRET;
+
         mockDb.user.findUnique.mockImplementation(async () => {
-            return null;
+            return {
+                role: "MAHASISWA",
+                password_hash: "$2a$10$OIdzvYBe/6IRIc231DR/WOq0q5jqVj9EQu5wtW3cBDQJg.YycyUaS",
+                perlu_ganti_password: true
+            };
         });
 
         const res = await request(app)
             .post("/login")
-            .send({ email: "user@gmail.com", password: "password"});
+            .send({ email: "user@email.com", password: "password"});
 
-        expect(res.status).toBe(401);
+        expect(res.status).toBe(500);
     });
+});
 
-    it("login tanpa email", async () => {
+describe("post /logout", () => {
+    it("logout", async () => {
+        const token = makeToken({ id_user: 1, role: "MAHASISWA"});
+
         const res = await request(app)
-            .post("/login")
-            .send({ password: "password"});
-
-        expect(res.status).toBe(400);
+            .post("/logout")
+            .set("Cookie", `token=${token}`);
+        
+        expect(res.status).toBe(200);
     });
 });
 
@@ -110,7 +143,7 @@ describe("post /change-password", () => {
         expect(res.status).toBe(200);
     });
 
-    it("mengganti password sebagai user invalid", async () => {
+    it("deleted user masih memiliki session", async () => {
         const token = makeToken({ id_user: 2, role: "MAHASISWA"});
         mockDb.user.findUnique.mockImplementation(async () => {
             return null;
@@ -124,7 +157,7 @@ describe("post /change-password", () => {
         expect(res.status).toBe(401);
     });
 
-    it("mengganti password dengan password lama salah", async () => {
+    it("password lama salah", async () => {
         const token = makeToken({ id_user: 1, role: "MAHASISWA"});
         mockDb.user.findUnique.mockImplementation(async () => {
             return {
@@ -156,7 +189,7 @@ describe("post /change-password", () => {
         expect(res.status).toBe(400);
     });
 
-    it("mengganti password tanpa password lama", async () => {
+    it("password lama kosong", async () => {
         const token = makeToken({ id_user: 1, role: "MAHASISWA"});
 
         const res = await request(app)
