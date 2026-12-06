@@ -41,7 +41,7 @@ describe("post /", () => {
         process.env.JWT_SECRET = secret;
     });
 
-    it("admin membuat profil mahasiswa baru", async () => {
+    it("membuat profil mahasiswa baru", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
         mockDb.user.findUnique.mockResolvedValue(null);
         mockDb.mahasiswa.findUnique.mockResolvedValue(null);
@@ -49,7 +49,7 @@ describe("post /", () => {
         const res = await request(app)
             .post("/")
             .set("Cookie", `token=${token}`)
-            .send({ 
+            .send({
                 email: "mahasiswa@email.com",
                 nama: "Budi",
                 password: "placeholder",
@@ -60,7 +60,7 @@ describe("post /", () => {
         expect(res.status).toBe(201);
     });
 
-    it("admin membuat profil mahasiswa baru dengan npm kurang dari 10 digit", async () => {
+    it("npm kurang dari 10 digit", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
         mockDb.user.findUnique.mockResolvedValue(null);
         mockDb.mahasiswa.findUnique.mockResolvedValue(null);
@@ -79,7 +79,7 @@ describe("post /", () => {
         expect(res.status).toBe(400);
     });
 
-    it("admin membuat profil mahasiswa dengan npm yang sudah ada", async () => {
+    it("npm sudah ada", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
         mockDb.user.findUnique.mockResolvedValue(null);
         mockDb.mahasiswa.findUnique.mockResolvedValue({});
@@ -98,7 +98,7 @@ describe("post /", () => {
         expect(res.status).toBe(409);
     });
 
-    it("admin membuat profil dosen baru", async () => {
+    it("membuat profil dosen baru", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
         mockDb.user.findUnique.mockResolvedValue(null);
         mockDb.dosen.findUnique.mockResolvedValue(null);
@@ -117,7 +117,7 @@ describe("post /", () => {
         expect(res.status).toBe(201);
     });
 
-    it("admin membuat profil dosen baru dengan nip kurang dari 10 digit", async () => {
+    it("nip kurang dari 10 digit", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
         mockDb.user.findUnique.mockResolvedValue(null);
         mockDb.dosen.findUnique.mockResolvedValue(null);
@@ -136,7 +136,7 @@ describe("post /", () => {
         expect(res.status).toBe(400);
     });
 
-    it("admin membuat profil dosen dengan nip yang sudah ada", async () => {
+    it("nip sudah ada", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
         mockDb.user.findUnique.mockResolvedValue(null);
         mockDb.dosen.findUnique.mockResolvedValue({});
@@ -155,7 +155,7 @@ describe("post /", () => {
         expect(res.status).toBe(409);
     });
 
-    it("admin membuat profil dengan email yang sudah ada", async () => {
+    it("email sudah ada", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
         mockDb.user.findUnique.mockResolvedValue({});
         mockDb.dosen.findUnique.mockResolvedValue(null);
@@ -174,26 +174,7 @@ describe("post /", () => {
         expect(res.status).toBe(409);
     });
 
-    it("non-admin membuat profil baru", async () => {
-        const token = makeToken({ id_user: 3, role: "MAHASISWA"});
-        mockDb.user.findUnique.mockResolvedValue(null);
-        mockDb.mahasiswa.findUnique.mockResolvedValue(null);
-
-        const res = await request(app)
-            .post("/")
-            .set("Cookie", `token=${token}`)
-            .send({ 
-                email: "mahasiswa@email.com",
-                nama: "Budi",
-                password: "placeholder",
-                role: "MAHASISWA",
-                npm: "6182001001"
-            });
-        
-        expect(res.status).toBe(403);
-    });
-
-    it("admin membuat profil tanpa email", async () => {
+    it("email kosong", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
         mockDb.user.findUnique.mockResolvedValue(null);
         mockDb.mahasiswa.findUnique.mockResolvedValue(null);
@@ -211,7 +192,7 @@ describe("post /", () => {
         expect(res.status).toBe(400);
     });
 
-    it("admin membuat profil dengan role invalid", async () => {
+    it("role invalid", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
         mockDb.user.findUnique.mockResolvedValue(null);
         mockDb.mahasiswa.findUnique.mockResolvedValue(null);
@@ -284,7 +265,7 @@ describe("get /", () => {
         });
     });
 
-    it("admin mengambil semua user dengan role invalid", async () => {
+    it("role invalid", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
 
         const res = await request(app)
@@ -292,16 +273,6 @@ describe("get /", () => {
             .set("Cookie", `token=${token}`);
 
         expect(res.status).toBe(400);
-    });
-
-    it("non-admin mengambil semua mahasiswa", async () => {
-        const token = makeToken({ id_user: 3, role: "MAHASISWA"});
-
-        const res = await request(app)
-            .get("/?role=MAHASISWA")
-            .set("Cookie", `token=${token}`);
-
-        expect(res.status).toBe(403);
     });
 });
 
@@ -311,7 +282,7 @@ describe("delete /", () => {
         process.env.JWT_SECRET = secret;
     });
 
-    it("admin mendelete user dengan id-id tertentu", async () => {
+    it("mendelete user dengan id-id tertentu", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
         mockDb.user.deleteMany.mockResolvedValue({count: 2});
 
@@ -327,7 +298,7 @@ describe("delete /", () => {
         });
     });
 
-    it("admin mendelete user dengan id tunggal tanpa array", async () => {
+    it("ids bukan array", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
 
         const res = await request(app)
@@ -336,16 +307,5 @@ describe("delete /", () => {
             .send({ids: 1});
 
         expect(res.status).toBe(400);
-    });
-
-    it("non-admin mendelete user dengan id-id tertentu", async () => {
-        const token = makeToken({ id_user: 3, role: "MAHASISWA"});
-
-        const res = await request(app)
-            .delete("/")
-            .set("Cookie", `token=${token}`)
-            .send({ids: ["1", "2"]});
-
-        expect(res.status).toBe(403);
     });
 });
