@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <link rel="stylesheet" href="../css/style.css">
+    </head>
+    <body class = "dash">
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="brand">
+                    <span class="brand-mark"></span>
+                    <span class="brand-text">Le Planning</span>
+                </div>
+                <span class="role-badge">Dosen</span>
+
+                <nav class="nav">
+                    <a class="nav-link" href="./dashboard-dosen.html">Beranda</a>
+                    <a class="nav-link" href="./jadwal.html">Jadwal</a>
+                    <a class="nav-link" href="./kelaskelompok.html">Kelas & Kelompok</a>
+                    <a class="nav-link is-active" href="./presentasi.html">Presentasi</a>
+               
+                </nav>
+                <div class = btn-group>
+                    <a href="/change-password.html?mode=manual" class="btn-ghost" id="gantiPassword">Ganti Password</a>
+                    <button type="button" class="btn-ghost" id="logout">Keluar</button> 
+                </div>
+                
+            </div>
+        </header>
+
+    </body>
+<main class="main">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">Presentasi</h1>
+            </div>
+
+            <div class="page-actions">
+                <button type="button" class="btn-primary" id="btnFokusFormPresentasi">Jadwalkan Presentasi</button>
+            </div>
+        </div>
+
+        <div class="alert" id="presentasiError" role="alert" hidden>
+            <strong class="alert-title" id="presentasiErrorTitle">Terjadi Kesalahan</strong>
+            <span class="alert-body" id="presentasiErrorBody">Gagal memproses jadwal presentasi.</span>
+        </div>
+
+        <div class="alert alert-success" id="presentasiSuccess" role="status" hidden>
+            <strong class="alert-title" style="color: #067647;">Berhasil</strong>
+            <span class="alert-body" style="color: #067647;" id="presentasiSuccessBody">Jadwal presentasi berhasil disimpan.</span>
+        </div>
+
+        <div class="jadwal-workspace" id="presentasiWorkspace">
+            <div class="jadwal-calendar-area">
+                <section class="jadwal-grid-card" style="padding: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+                        <div>
+                            <h2 class="side-panel-title">Daftar Presentasi</h2>
+                            <p class="side-panel-sub" id="subJudulPresentasi" style="margin: 2px 0 0;">Minggu 8 · 4 presentasi</p>
+                        </div>
+                        
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <select id="filterKelasPresentasi" class="select-input" style="width: auto; height: 32px; font-size: 12.5px;" aria-label="Filter Mata Kuliah dan Kelas">
+                                <option value="all">Semua Kelas</option>
+                                <!--Data Dummy-->
+                                <option value="AIF233102-A">AIF233102 · Kelas A</option>
+                                <option value="AIF233104-B">AIF233104 · Kelas B</option>
+                                <option value="AIF233108-A">AIF233108 · Kelas A</option>
+                            </select>
+
+                            <select id="filterStatusPresentasi" class="select-input" style="width: auto; height: 32px; font-size: 12.5px;" aria-label="Filter Status Presentasi">
+                                <option value="all">Semua Status</option>
+                                <option value="MENDATANG">Mendatang</option>
+                                <option value="SELESAI">Selesai</option>
+                            </select>
+                        </div>
+                    </div>
+
+
+                    <!--ISINYA DUMMY NANTI HAPUS KALO JS UDAH JADI-->
+                    <div id="daftarPresentasiContainer" class="item-card-list">
+                        <!-- Kartu 1: Mendatang -->
+                        <div class="item-card">
+                            <div class="item-card-info">
+                                <span class="item-card-meta">Rab 14 Okt 2026 · 10:00-11:30 · R.9122</span>
+                                <strong class="item-card-title">AIF233102 Rekayasa Perangkat Lunak, Kelas A</strong>
+                                <span class="item-card-sub">Kelompok 1 · 5 mahasiswa</span>
+                            </div>
+
+                            <div class="item-card-actions">
+                                <span class="badge-minggu">Mendatang</span>
+                                <button type="button" class="btn-link-cancel btn-action-edit">Ubah</button>
+                                <button type="button" class="btn-link-cancel btn-action-danger">Batalkan</button>
+                            </div>
+                        </div>
+
+                        <!-- Kartu 2: Mendatang -->
+                        <div class="item-card">
+                            <div class="item-card-info">
+                                <span class="item-card-meta">Kam 15 Okt 2026 · 13:00-14:30 · R.9114</span>
+                                <strong class="item-card-title">AIF233104 MIBD, Kelas B</strong>
+                                <span class="item-card-sub">Kelompok 3 · 5 mahasiswa</span>
+                            </div>
+
+                            <div class="item-card-actions">
+                                <span class="badge-minggu">Mendatang</span>
+                                <button type="button" class="btn-link-cancel btn-action-edit">Ubah</button>
+                                <button type="button" class="btn-link-cancel btn-action-danger">Batalkan</button>
+                            </div>
+                        </div>
+
+                        <!-- Kartu 3: Mendatang -->
+                        <div class="item-card">
+                            <div class="item-card-info">
+                                <span class="item-card-meta">Jum 16 Okt 2026 · 08:00-09:30 · R.9121</span>
+                                <strong class="item-card-title">AIF233108 PBW, Kelas A</strong>
+                                <span class="item-card-sub">Kelompok 2 · 5 mahasiswa</span>
+                            </div>
+
+                            <div class="item-card-actions">
+                                <span class="badge-minggu">Mendatang</span>
+                                <button type="button" class="btn-link-cancel btn-action-edit">Ubah</button>
+                                <button type="button" class="btn-link-cancel btn-action-danger">Batalkan</button>
+                            </div>
+                        </div>
+
+                        <!-- Kartu 4: Selesai -->
+                        <div class="item-card">
+                            <div class="item-card-info">
+                                <span class="item-card-meta">Sen 05 Okt 2026 · 13:00-14:30 · Lab 2</span>
+                                <strong class="item-card-title">AIF233108 PBW, Kelas A</strong>
+                                <span class="item-card-sub">Kelompok 1 · 5 mahasiswa</span>
+                            </div>
+
+                            <div class="item-card-actions">
+                                <span class="badge-periode-range">Selesai</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="jadwal-side-panel" id="panelFormPresentasi">
+                <h2 class="side-panel-title" id="judulFormPresentasi">Jadwalkan Presentasi</h2>
+                <p class="side-panel-sub">Satu kelompok per slot, 90 menit.</p>
+
+                <form id="formJadwalPresentasi" class="side-panel-form">
+                    <div class="field">
+                        <label for="inputKelasPresentasi">Mata kuliah &amp; kelas</label>
+                        <select id="inputKelasPresentasi" class="select-input" required>
+                            <option value="" selected disabled>Pilih Kelas</option>
+                            <!--Data Dummy-->
+                            <option value="AIF233102-A">AIF233102 RPL — Kelas A</option>
+                            <option value="AIF233104-B">AIF233104 MIBD — Kelas B</option>
+                            <option value="AIF233108-A">AIF233108 PBW — Kelas A</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <div class="field-header">
+                            <label for="inputKelompokPresentasi">Nomor kelompok</label>
+                            <a href="./jadwal.html" class="field-link">Cek slot kosong →</a>
+                        </div>
+                        <select id="inputKelompokPresentasi" class="select-input" required>
+                            <option value="" selected disabled>Pilih Kelompok</option>
+                            <!--Data Dummy-->
+                            <option value="KEL-1">Kelompok 1 (5 mahasiswa)</option>
+                            <option value="KEL-2">Kelompok 2 (5 mahasiswa)</option>
+                            <option value="KEL-3">Kelompok 3 (4 mahasiswa)</option>
+                        </select>
+                    </div>
+
+                    <div class="field-row-2">
+                        <div class="field">
+                            <label for="inputTanggalPresentasi">Tanggal</label>
+                            <input type="date" id="inputTanggalPresentasi" class="select-input"  required>
+                        </div>
+                        <div class="field">
+                            <label for="inputJamPresentasi">Jam</label>
+                            <select id="inputJamPresentasi" class="select-input" required>
+                                <option value="" selected disabled>Pilih Jam</option>
+                                <!--Data Dummy-->
+                                <option value="08:00-09:30">08:00-09:30</option>
+                                <option value="10:00-11:30">10:00-11:30</option>
+                                <option value="13:00-14:30">13:00-14:30</option>
+                                <option value="15:00-16:30">15:00-16:30</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="inputRuanganPresentasi">Ruangan</label>
+                        <select id="inputRuanganPresentasi" class="select-input" required>
+                            <option value="" selected disabled>Pilih Ruangan</option>
+                            <!--Data Dummy-->
+                            <option value="R.9122">R.9122 — Lab Komputasi</option>
+                            <option value="R.9121">R.9121 — Ruang Kuliah</option>
+                            <option value="R.9114">R.9114 — Ruang Kuliah</option>
+                            <option value="Lab 2">Lab 2</option>
+                        </select>
+                    </div>
+
+                    <div id="alertBentrokRuangan" style="padding: 10px 12px; border-radius: 6px; background: #FEF0E1; border: 1px solid #F7C99B; color: #B45309; font-size: 12px; line-height: 1.4; margin-bottom: 8px;" hidden>
+                        <strong style="display: block; margin-bottom: 2px;">Ruangan sudah terpakai</strong>
+                    </div>
+
+                    <div id="alertBentrokMahasiswa" style="padding: 10px 12px; border-radius: 6px; background: #FEF0E1; border: 1px solid #F7C99B; color: #B45309; font-size: 12px; line-height: 1.4; margin-bottom: 10px;" hidden>
+                        <strong style="display: block; margin-bottom: 2px;" id="judulBentrokMahasiswa">2 mahasiswa bentrok</strong>
+                    </div>
+
+                    <div class="side-panel-actions">
+                        <button style = "border-color: red;"type="reset" class="btn-link-cancel" id="btnBatalPresentasi">Batal</button>
+                        <button type="submit" class="btn-primary" id="btnSubmitPresentasi">Jadwalkan</button>
+                    </div>
+                </form>
+            </aside>
+        </div>
+    </main>
+</html>

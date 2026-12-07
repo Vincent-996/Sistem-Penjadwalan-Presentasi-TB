@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Dasbor Mahasiswa — Le Planning</title>
         <link rel="stylesheet" href="../css/style.css">
-        <script type="module" src="../js/dashboard-mahasiswa.js"></script>
+        <script type="module" src="../js/jadwal-mahasiswa.js"></script>
     </head>
     <body class="dash">
         <header class="topbar">
@@ -28,3 +28,123 @@
                 
             </div>
         </header>
+        <main class="main">
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title">Jadwal</h1>
+                    <span>Arsiran menandai jadwal kuliah, ujian dan presentasi anda</span>
+                </div>
+            </div>
+
+            <div class="callout" id="onboardingCallout" hidden>
+                <strong>Jadwal Mengajar Belum Diisi</strong>
+                <span>Sistem mendeteksi Anda belum menginput jadwal mengajar. Silakan lengkapi formulir jadwal mengajar di samping kanan terlebih dahulu untuk membuka seluruh fitur dosen.</span>
+            </div>
+
+            <div class="alert" id="jadwalError" role="alert" hidden>
+                <strong class="alert-title" id="jadwalErrorTitle">Terjadi Kesalahan</strong>
+                <span class="alert-body" id="jadwalErrorBody">Data jadwal gagal diproses.</span>
+            </div>
+
+            <div class="alert alert-success" id="jadwalSuccess" role="status" hidden>
+                <strong class="alert-title" style="color: #067647;">Berhasil</strong>
+                <span class="alert-body" style="color: #067647;" id="jadwalSuccessBody">Jadwal berhasil disimpan.</span>
+            </div>
+            <section class="jadwal-toolbar">
+                <div class="jadwal-nav-group">
+                    <button type="button" class="jadwal-arrow-btn" id="btnPrevWeek" >&lt;</button>
+                    <span class="jadwal-week-range" id="labelRentangMinggu">Senin 12 Okt - Jumat 16 Okt 2026</span>
+                    <button type="button" class="jadwal-arrow-btn" id="btnNextWeek" >&gt;</button>
+                    <span class="badge-minggu" id="badgeMingguKe">Minggu 8</span>
+                    <span class="badge-periode-range">UTS-UAS</span>
+                </div>
+            </section>
+
+            <div class="jadwal-workspace" id="jadwalWorkspace">
+                <div class="jadwal-calendar-area">
+                    <div class="jadwal-grid-card">
+                        <div class="jadwal-grid-scroll">
+                            <table class="jadwal-grid-table" id="timelineTable">
+                                <thead>
+                                    <tr>
+                                        <th class="col-jam">Jam</th>
+                                        <th id="thSenin">Senin 12 Okt</th>
+                                        <th id="thSelasa">Selasa 13 Okt</th>
+                                        <th id="thRabu">Rabu 14 Okt</th>
+                                        <th id="thKamis">Kamis 15 Okt</th>
+                                        <th id="thJumat">Jumat 16 Okt</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="timelineBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="jadwal-footer-info">
+                        <div class="jadwal-legend">
+                            <span class="legend-item"><i class="legend-box legend-kuliah"></i> Kuliah</span>
+                            <span class="legend-item"><i class="legend-box legend-presentasi"></i> Presentasi</span>
+                            <span class="legend-item"><i class="legend-box" style="background: #FEF0E1; border: 1px solid #F7C99B;"></i>Ujian</span>
+                            <span class="legend-item"><i class="legend-box legend-kosong"></i> Slot kosong</span>
+                        </div>
+             
+                    </div>
+                </div>
+
+                <aside class="jadwal-side-panel" id="panelTambahJadwal">
+                    <h2 class="side-panel-title">Edit Jadwal Kuliah</h2>
+                    <span class="side-panel-sub">Pilih mata kuliah dan satu kelas per mata kuliah.</span>
+
+                    <form id="formJadwalKuliah">
+                        <div class="matkul_card" data-kode-matkul="AIF233102">
+                            <div class="matkul_card_header">
+                                <input type="checkbox" class="subscribe" name="matkul" value="AIF233102">
+                                <div class="kode_matkul">AIF233102</div>
+                                <div class="nama_matkul">Rekayasa Perangkat Lunak</div>
+                            </div>
+                            <div class="opsi_kelas">
+                                <button type="button" class="btn-ghost btn_kelas" data-kelas="A">
+                                    <div class="matkul_kelas">Kelas A</div>
+                                    <div class="matkul_kelas_waktu">(Sen 08:00)</div>
+                                </button>
+                                <button type="button" class="btn-ghost btn_kelas" data-kelas="B">
+                                    <div class="matkul_kelas">Kelas B</div>
+                                    <div class="matkul_kelas_waktu">(Sel 10:00)</div>
+                                </button>
+                                <button type="button" class="btn-ghost btn_kelas" data-kelas="C">
+                                    <div class="matkul_kelas">Kelas C</div>
+                                    <div class="matkul_kelas_waktu">(Rab 14:00)</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="matkul_card" data-kode-matkul="AIF233104">
+                            <div class="matkul_card_header">
+                                <input type="checkbox" class="subscribe" name="matkul" value="AIF233104">
+                                <div class="kode_matkul">AIF233104</div>
+                                <div class="nama_matkul">Manajemen Informasi dan Basis Data</div>
+                            </div>
+                            <div class="opsi_kelas">
+                                <button type="button" class="btn-ghost btn_kelas" data-kelas="A">
+                                    <div class="matkul_kelas">Kelas A</div>
+                                    <div class="matkul_kelas_waktu">(Sen 08:00)</div>
+                                </button>
+                                <button type="button" class="btn-ghost btn_kelas" data-kelas="B">
+                                    <div class="matkul_kelas">Kelas B</div>
+                                    <div class="matkul_kelas_waktu">(Sel 10:00)</div>
+                                </button>
+                                <button type="button" class="btn-ghost btn_kelas" data-kelas="C">
+                                    <div class="matkul_kelas">Kelas C</div>
+                                    <div class="matkul_kelas_waktu">(Rab 14:00)</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary submit_jadwal" id="btnSimpanJadwal">Simpan Jadwal</button>
+                    </form>
+                </aside>
+            </div>
+        </main>
+    </body>
+</html>

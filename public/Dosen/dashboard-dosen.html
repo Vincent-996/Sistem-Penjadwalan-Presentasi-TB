@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <link rel="stylesheet" href="../css/style.css">
-        <script type="module" src="../js/dashboard-dosen.js"></script>
-    </head>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentasi — Le Planning</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
     <body class = dash>
         <header class="topbar">
             <div class="topbar-inner">
@@ -14,10 +16,10 @@
                 <span class="role-badge">Dosen</span>
 
                 <nav class="nav">
-                    <a class="nav-link is-active" href="./dashboard-admin.html">Beranda</a>
-                    <a class="nav-link" href="./dosen.html">Jadwal</a>
-                    <a class="nav-link" href="./mahasiswa.html">Kelas & Kelompok</a>
-                    <a class="nav-link" href="./matakuliah.html">Presentasi</a>
+                    <a class="nav-link is-active" href="./dashboard-dosen.html">Beranda</a>
+                    <a class="nav-link" href="./jadwal.html">Jadwal</a>
+                    <a class="nav-link" href="./kelaskelompok.html">Kelas & Kelompok</a>
+                    <a class="nav-link" href="./presentasi.html">Presentasi</a>
                
                 </nav>
                 <div class = btn-group>
@@ -56,10 +58,39 @@
                 <span class="alert-body">Ringkasan dasbor tidak dapat diambil. Coba muat ulang halaman.</span>
             </div>
 
+            <div class="dosen-grid">
+                <div class="dosen-box">
+                    <h3>Kelas Yang Diajar</h3>
+                    <div class="kelas-container">
+                        <div class="identifikasi-kelas">RPL</div>
+                        <div class="abjad-kelas">A</div>
+                    </div>
+                </div>
+                <div class="dosen-box">
+                    <h3>Jadwal Mengajar Minggu ini</h3>
+                    <div class="kelas-container">
+                        <div class="waktu-mengajar">
+                            <span class="tanggal-mengajar">hari ini</span>
+                            <span class="jam-mengajar">saat ini </span>
+                        </div>
+                        <div class="ruang-kelas">disini</div>
+                    </div>
+                </div>
+            </div>
+            <div class="dosen-box">
+                <h3>Presentasi Mendatang</h3>
+                <p class="dosen-sub">Jadwal presentasi kelompok yang akan datang</p>
+                <div id="listPresentasiMendatang"></div>
+            </div>
+            <div class="dosen-box">
+                <h3>Riwayat Jadwal Presentasi</h3>
+                <p class="dosen-sub">Presentasi kelompok yang telah selesai dilaksanakan</p>
+                <div id="listRiwayatPresentasi"></div>
+            </div>
+        
+            
         </main>
-        <h1>Dasbor Dosen</h1>
-        <p id="nama"></p>
-
+    
         
     </body>
 </html>

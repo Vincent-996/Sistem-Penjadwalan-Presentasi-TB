@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentasi — Le Planning</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+    <body class = "dash">   
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="brand">
+                    <span class="brand-mark"></span>
+                    <span class="brand-text">Le Planning</span>
+                </div>
+                <span class="role-badge">Dosen</span>
+
+                <nav class="nav">
+                    <a class="nav-link" href="./dashboard-dosen.html">Beranda</a>
+                    <a class="nav-link is-active" href="./jadwal.html">Jadwal</a>
+                    <a class="nav-link" href="./kelaskelompok.html">Kelas & Kelompok</a>
+                    <a class="nav-link" href="./presentasi.html">Presentasi</a>
+               
+                </nav>
+                <div class = btn-group>
+                    <a href="/change-password.html?mode=manual" class="btn-ghost" id="gantiPassword">Ganti Password</a>
+                    <button type="button" class="btn-ghost" id="logout">Keluar</button> 
+                </div>
+                
+            </div>
+        </header>
+        <main class="main">
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title">Jadwal</h1>
+                </div>
+            </div>
+
+            <div class="callout" id="onboardingCallout" hidden>
+                <strong>Jadwal Mengajar Belum Diisi</strong>
+                <span>Sistem mendeteksi Anda belum menginput jadwal mengajar. Silakan lengkapi formulir jadwal mengajar di samping kanan terlebih dahulu untuk membuka seluruh fitur dosen.</span>
+            </div>
+
+            <div class="alert" id="jadwalError" role="alert" hidden>
+                <strong class="alert-title" id="jadwalErrorTitle">Terjadi Kesalahan</strong>
+                <span class="alert-body" id="jadwalErrorBody">Data jadwal gagal diproses.</span>
+            </div>
+
+            <div class="alert alert-success" id="jadwalSuccess" role="status" hidden>
+                <strong class="alert-title" style="color: #067647;">Berhasil</strong>
+                <span class="alert-body" style="color: #067647;" id="jadwalSuccessBody">Perubahan jadwal berhasil disimpan.</span>
+            </div>
+            <section class="jadwal-toolbar">
+                <div class="jadwal-nav-group">
+                    <button type="button" class="jadwal-arrow-btn" id="btnPrevWeek" >&lt;</button>
+                    <span class="jadwal-week-range" id="labelRentangMinggu">Senin 12 Okt - Jumat 16 Okt 2026</span>
+                    <button type="button" class="jadwal-arrow-btn" id="btnNextWeek" >&gt;</button>
+                    <span class="badge-minggu" id="badgeMingguKe">Minggu 8</span>
+                    <span class="badge-periode-range">UTS-UAS</span>
+                </div>
+
+                <div class="page-actions">
+                    <select id="filterKelompokKonflik" class="select-input" style="width: auto; height: 32px; font-size: 12.5px;" aria-label="Cek Konflik Kelompok">
+                        <option value="">Tampilan Umum (Semua Jadwal)</option>
+                    </select>
+
+                    <button type="button" class="btn-ghost" id="btnToggleKelolaJadwal">Edit Jadwal Mengajar</button>
+                    <button type="button" class="btn-ghost" id="btnToggleKegiatan">Kegiatan Khusus</button>
+                    <a class="btn-primary" href="./presentasi.html">Jadwalkan Presentasi</a>
+                </div>
+            </section>
+
+            <div class="jadwal-workspace" id="jadwalWorkspace">
+                <div class="jadwal-calendar-area">
+                    <div class="jadwal-grid-card">
+                        <div class="jadwal-grid-scroll">
+                            <table class="jadwal-grid-table" id="timelineTable">
+                                <thead>
+                                    <tr>
+                                        <th class="col-jam">Jam</th>
+                                        <th id="thSenin">Senin 12 Okt</th>
+                                        <th id="thSelasa">Selasa 13 Okt</th>
+                                        <th id="thRabu">Rabu 14 Okt</th>
+                                        <th id="thKamis">Kamis 15 Okt</th>
+                                        <th id="thJumat">Jumat 16 Okt</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="timelineBody">
+                                    <!--Dummy Buat pakai CSSNYA -->
+                                    <!--Pas udah jadi hapus aja-->
+    <tr>
+        <td class="cell-jam">08:00</td>
+        <!-- Senin: Jadwal Kuliah (Biru Muda) -->
+        <td>
+            <div class="slot-card slot-kuliah">
+                <span class="slot-title">AIF233102 · A</span>
+                <span class="slot-sub">R.9121</span>
+            </div>
+        </td>
+        <!-- Selasa: Slot Kosong -->
+        <td>
+            <div class="slot-card slot-kosong">
+                <span>Slot kosong</span>
+            </div>
+        </td>
+        <!-- Rabu: Jadwal Kuliah Kelas Lain (Hijau Muda) -->
+        <td>
+            <div class="slot-card slot-kuliah-alt">
+                <span class="slot-title">AIF233104 · B</span>
+                <span class="slot-sub">R.9114</span>
+            </div>
+        </td>
+        <!-- Kamis: Slot Kosong -->
+        <td>
+            <div class="slot-card slot-kosong">
+                <span>Slot kosong</span>
+            </div>
+        </td>
+        <!-- Jumat: Slot Kosong -->
+        <td>
+            <div class="slot-card slot-kosong">
+                <span>Slot kosong</span>
+            </div>
+        </td>
+    </tr>
+
+    <!-- Baris Jam 10:00 -->
+    <tr>
+        <td class="cell-jam">10:00</td>
+        <!-- Senin: Slot Kosong -->
+        <td>
+            <div class="slot-card slot-kosong">
+                <span>Slot kosong</span>
+            </div>
+        </td>
+        <!-- Selasa: Jadwal Presentasi (Biru Solid) -->
+        <td>
+            <div class="slot-card slot-presentasi">
+                <span class="slot-title">Presentasi Kel. 1</span>
+                <span class="slot-sub">R.9122</span>
+            </div>
+        </td>
+        <!-- Rabu: Ujian / Kegiatan Khusus (Krem Abu) -->
+        <td>
+            <div class="slot-card slot-ujian">
+                <span class="slot-title">Ngawas Ujian</span>
+                <span class="slot-sub">R.9012</span>
+            </div>
+        </td>
+        <!-- Kamis: Slot Kosong -->
+        <td>
+            <div class="slot-card slot-kosong">
+                <span>Slot kosong</span>
+            </div>
+        </td>
+        <!-- Jumat: Slot Kosong -->
+        <td>
+            <div class="slot-card slot-kosong">
+                <span>Slot kosong</span>
+            </div>
+        </td>
+    </tr>
+
+    <!-- Baris Jam 13:00 -->
+    <tr>
+        <td class="cell-jam">13:00</td>
+        <!-- Senin: Slot Bentrok Mahasiswa (Oranye) -->
+        <td>
+            <div class="slot-card slot-bentrok">
+                <span class="slot-title">Bentrok: 1 mhs</span>
+                <span class="slot-sub">Ian Mahendra</span>
+            </div>
+        </td>
+        <!-- Selasa: Slot Kosong -->
+        <td>
+            <div class="slot-card slot-kosong">
+                <span>Slot kosong</span>
+            </div>
+        </td>
+        <!-- Rabu: Jadwal Kuliah -->
+        <td>
+            <div class="slot-card slot-kuliah">
+                <span class="slot-title">AIF233108 · A</span>
+                <span class="slot-sub">Lab 2</span>
+            </div>
+        </td>
+        <!-- Kamis: Slot Kosong -->
+        <td>
+            <div class="slot-card slot-kosong">
+                <span>Slot kosong</span>
+            </div>
+        </td>
+        <!-- Jumat: Slot Kosong -->
+        <td>
+            <div class="slot-card slot-kosong">
+                <span>Slot kosong</span>
+            </div>
+        </td>
+    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="jadwal-footer-info">
+                        <div class="jadwal-legend">
+                            <span class="legend-item"><i class="legend-box legend-kuliah"></i> Kuliah</span>
+                            <span class="legend-item"><i class="legend-box legend-presentasi"></i> Presentasi</span>
+                            <span class="legend-item"><i class="legend-box legend-ujian"></i> Ujian / kegiatan khusus</span>
+                            <span class="legend-item"><i class="legend-box legend-kosong"></i> Slot kosong</span>
+                            <span class="legend-item"><i class="legend-box" style="background: #FEF0E1; border: 1px solid #F7C99B;"></i> Konflik anggota kelompok</span>
+                        </div>
+             
+                    </div>
+                </div>
+
+                <div class="jadwal-side-panel" id="panelKegiatanKhusus">
+                    <h2 class="side-panel-title">Tambah Kegiatan Khusus</h2>
+
+                    <form id="formKegiatanKhusus" class="side-panel-form">
+                        <div class="radio-stack">
+                            <label class="radio-option">
+                                <input type="radio" name="jenisKegiatan" value="MENGAMBIL_ALIH_KELAS" checked>
+                                <span>Ambil alih kelas</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="jenisKegiatan" value="MENGAWASI_UJIAN">
+                                <span>Ngawas ujian</span>
+                            </label>
+                        </div>
+
+                        <div class="field">
+                            <label for="kelasKegiatan">Mata kuliah &amp; kelas</label>
+                            <select id="kelasKegiatan" class="select-input" required>
+                                <option value="">Pilih mata kuliah &amp; kelas</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="slotWaktuKegiatan">Tanggal &amp; jam</label>
+                            <select id="slotWaktuKegiatan" class="select-input" required>
+                                <option value="">Pilih tanggal &amp; jam</option>
+                            </select>
+                        </div>
+
+                        <div class="callout side-callout">
+                            <strong>Kegiatan khusus</strong>
+             
+                        </div>
+
+                        <div class="side-panel-actions">
+                            <button type="button" class="btn-link-cancel" id="btnBatalKegiatan">Batal</button>
+                            <button type="submit" class="btn-primary">Simpan</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="jadwal-side-panel" id="panelKelolaJadwal" hidden>
+                    <h2 class="side-panel-title">Kelola Jadwal Mengajar</h2>
+                    <p class="side-panel-sub">Tambah atau hapus jadwal kuliah yang Anda ampu (07:00 – 20:00).</p>
+
+                    <form id="formJadwalMengajar" class="side-panel-form">
+                        <div class="field">
+                            <label for="inputKelasJadwal">Mata kuliah &amp; kelas</label>
+                            <select id="inputKelasJadwal" class="select-input" required>
+                                <option value="">Pilih mata kuliah &amp; kelas</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="inputTanggalJadwal">Tanggal</label>
+                            <input type="date" id="inputTanggalJadwal" class="select-input" required>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                            <div class="field">
+                                <label for="inputJamMulai">Jam mulai</label>
+                                <input type="time" id="inputJamMulai" class="select-input" min="07:00" max="20:00" required>
+                            </div>
+                            <div class="field">
+                                <label for="inputJamSelesai">Jam selesai</label>
+                                <input type="time" id="inputJamSelesai" class="select-input" min="07:00" max="20:00" required>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="inputRuanganJadwal">Ruangan</label>
+                            <select id="inputRuanganJadwal" class="select-input" required>
+                                <option value="">Pilih ruangan</option>
+                            </select>
+                        </div>
+
+                        <div class="side-panel-actions" style="margin-top: 4px;">
+                            <button type="button" class="btn-link-cancel" id="btnBatalKelolaJadwal">Batal</button>
+                            <button type="submit" class="btn-primary">Simpan Jadwal</button>
+                        </div>
+                    </form>
+                    <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--card-border);">
+                        <p class="side-panel-sub" style="margin-bottom: 10px; font-weight: 600; color: var(--text);">Jadwal Mengajar Tercatat</p>
+                        <div id="listJadwalTercatat" style="display: flex; flex-direction: column; gap: 8px;">
+                            <span style="font-size: 12px; color: var(--muted);">Memuat daftar jadwal...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </body>
+</html>
