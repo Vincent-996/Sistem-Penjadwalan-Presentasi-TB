@@ -45,8 +45,8 @@ kelasRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
         return;
     }
 
-    const dosenExist = await db.matakuliah.findUnique({
-        where: { kode_mk: kode_mk }
+    const dosenExist = await db.user.findUnique({
+        where: { id_user: id_dosen }
     });
 
     if (!dosenExist) {
@@ -55,12 +55,12 @@ kelasRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
     }
 
     if (id_ruangan) {
-        const ruanganExist = await db.matakuliah.findUnique({
-            where: { kode_mk: kode_mk }
+        const ruanganExist = await db.ruangan.findUnique({
+            where: { id_ruangan: id_ruangan }
         });
 
         if (!ruanganExist) {
-            res.status(404).json({ status: "error", message: "id_dosen tidak terdaftar" });
+            res.status(404).json({ status: "error", message: "id_ruangan tidak terdaftar" });
             return;
         }
     }
@@ -100,4 +100,79 @@ kelasRouter.get("/", authenticate, requireRole("MAHASISWA", "DOSEN"), async (req
           }, where: { id_dosen: id_user } });
         res.status(200).json({ status: "success", data: data });
     }
+});
+
+kelasRouter.patch("/:id_kelas", authenticate, requireRole("ADMIN", "DOSEN"), async (req, res) => {
+    const [user_id] = (req as any).user;
+    const id_kelas = Number(req.query.id_kelas);
+    if (!Number.isInteger(id_kelas)) {
+        res.status(400).json({ status: "error", message: "id_kelas harus angka"});
+        return;
+    }
+
+    const [id_dosen, id_ruangan, deadline, kuota] = req.body;
+    const nama = req.body.nama.trim();
+    const status = req.body.status.trim();
+
+    if (!id_dosen || !kuota || !nama) {
+        res.status(400).json({ status: "error", message: "id_dosen, dan id_periode, kuota, dan nama harus ada"});
+        return;
+    }
+
+    if (!Number.isInteger(id_dosen) || (id_ruangan && !Number.isInteger(id_ruangan)) || !Number.isInteger(kuota)) {
+        res.status(400).json({ status: "error", message: "id_dosen, id_ruangan, atau kuota tidak valid"});
+        return;
+    }
+
+    if (kuota <= 0) {
+        res.status(400).json({ status: "error", message: "kuota harus lebih besar dari 0"});
+        return;
+    }
+
+    if (deadline && !(deadline.getTime() > 0)) {
+        res.status(400).json({ status: "error", message: "timestamp tidak valid"});
+        return;
+    }
+
+    if (!["BUKA", "TUTUP"].includes(status)) {
+        res.status(400).json({ status: "success", message: "status tidak valid" });
+        return;
+    }
+
+    const dosenExist = await db.user.findUnique({
+        where: { id_user: id_dosen }
+    });
+
+    if (!dosenExist) {
+        res.status(404).json({ status: "error", message: "id_dosen tidak terdaftar" });
+        return;
+    }
+
+    if (id_ruangan) {
+        const ruanganExist = await db.ruangan.findUnique({
+            where: { id_ruangan: id_ruangan }
+        });
+
+        if (!ruanganExist) {
+            res.status(404).json({ status: "error", message: "id_ruangan tidak terdaftar" });
+            return;
+        }
+    }
+
+    const kelasExist = await db.kelas.findUnique( { select: { id_dosen: true }, where: { id_kelas: id_kelas } });
+    if (!kelasExist) {
+        res.status(404).json({ status: "success", message: "id_kelas tidak terdaftar"});
+        return;
+    }
+    
+    if ((req as any).user.role === "DOSEN" && kelasExist.id_dosen !== user_id) {
+        res.status(401).json({ status: "error", message: "dosen tidak dapat mengubah dosen kelas yang tidak ia pegang" });
+        return;
+    }
+
+    await db.kelas.update({ where: { id_kelas: id_kelas },
+        data: { ...({ id_dosen: id_dosen }), ...({ id_ruangan: id_ruangan }), ...({ deadline: deadline }),
+            ...({ kuota: kuota }), ...({ nama_kelas: nama }) }
+    });
+    res.status(200).json({ status: "success" });
 });
