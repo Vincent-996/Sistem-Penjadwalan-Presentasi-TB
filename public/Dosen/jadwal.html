@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <link rel="stylesheet" href="../css/style.css">
-       <link rel="stylesheet" href="../css/jadwal.css"> 
-    </head>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentasi — Le Planning</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
     <body class = "dash">   
         <header class="topbar">
             <div class="topbar-inner">
@@ -84,6 +86,117 @@
                                     </tr>
                                 </thead>
                                 <tbody id="timelineBody">
+                                    <!--Dummy Buat pakai CSSNYA -->
+                                    <!--Pas udah jadi hapus aja-->
+    <tr>
+        <td class="cell-jam">08:00</td>
+        <!-- Senin: Jadwal Kuliah (Biru Muda) -->
+        <td>
+            <div class="slot-card slot-kuliah">
+                <span class="slot-title">AIF233102 · A</span>
+                <span class="slot-sub">R.9121</span>
+            </div>
+        </td>
+        <!-- Selasa: Slot Kosong -->
+        <td>
+            <div class="slot-card slot-kosong">
+                <span>Slot kosong</span>
+            </div>
+        </td>
+        <!-- Rabu: Jadwal Kuliah Kelas Lain (Hijau Muda) -->
+        <td>
+            <div class="slot-card slot-kuliah-alt">
+                <span class="slot-title">AIF233104 · B</span>
+                <span class="slot-sub">R.9114</span>
+            </div>
+        </td>
+        <!-- Kamis: Slot Kosong -->
+        <td>
+            <div class="slot-card slot-kosong">
+                <span>Slot kosong</span>
+            </div>
+        </td>
+        <!-- Jumat: Slot Kosong -->
+        <td>
+            <div class="slot-card slot-kosong">
+                <span>Slot kosong</span>
+            </div>
+        </td>
+    </tr>
+
+    <!-- Baris Jam 10:00 -->
+    <tr>
+        <td class="cell-jam">10:00</td>
+        <!-- Senin: Slot Kosong -->
+        <td>
+            <div class="slot-card slot-kosong">
+                <span>Slot kosong</span>
+            </div>
+        </td>
+        <!-- Selasa: Jadwal Presentasi (Biru Solid) -->
+        <td>
+            <div class="slot-card slot-presentasi">
+                <span class="slot-title">Presentasi Kel. 1</span>
+                <span class="slot-sub">R.9122</span>
+            </div>
+        </td>
+        <!-- Rabu: Ujian / Kegiatan Khusus (Krem Abu) -->
+        <td>
+            <div class="slot-card slot-ujian">
+                <span class="slot-title">Ngawas Ujian</span>
+                <span class="slot-sub">R.9012</span>
+            </div>
+        </td>
+        <!-- Kamis: Slot Kosong -->
+        <td>
+            <div class="slot-card slot-kosong">
+                <span>Slot kosong</span>
+            </div>
+        </td>
+        <!-- Jumat: Slot Kosong -->
+        <td>
+            <div class="slot-card slot-kosong">
+                <span>Slot kosong</span>
+            </div>
+        </td>
+    </tr>
+
+    <!-- Baris Jam 13:00 -->
+    <tr>
+        <td class="cell-jam">13:00</td>
+        <!-- Senin: Slot Bentrok Mahasiswa (Oranye) -->
+        <td>
+            <div class="slot-card slot-bentrok">
+                <span class="slot-title">Bentrok: 1 mhs</span>
+                <span class="slot-sub">Ian Mahendra</span>
+            </div>
+        </td>
+        <!-- Selasa: Slot Kosong -->
+        <td>
+            <div class="slot-card slot-kosong">
+                <span>Slot kosong</span>
+            </div>
+        </td>
+        <!-- Rabu: Jadwal Kuliah -->
+        <td>
+            <div class="slot-card slot-kuliah">
+                <span class="slot-title">AIF233108 · A</span>
+                <span class="slot-sub">Lab 2</span>
+            </div>
+        </td>
+        <!-- Kamis: Slot Kosong -->
+        <td>
+            <div class="slot-card slot-kosong">
+                <span>Slot kosong</span>
+            </div>
+        </td>
+        <!-- Jumat: Slot Kosong -->
+        <td>
+            <div class="slot-card slot-kosong">
+                <span>Slot kosong</span>
+            </div>
+        </td>
+    </tr>
                                 </tbody>
                             </table>
                         </div>
@@ -101,7 +214,7 @@
                     </div>
                 </div>
 
-                <aside class="jadwal-side-panel" id="panelKegiatanKhusus">
+                <div class="jadwal-side-panel" id="panelKegiatanKhusus">
                     <h2 class="side-panel-title">Tambah Kegiatan Khusus</h2>
 
                     <form id="formKegiatanKhusus" class="side-panel-form">
@@ -140,9 +253,9 @@
                             <button type="submit" class="btn-primary">Simpan</button>
                         </div>
                     </form>
-                </aside>
+                </div>
 
-                <aside class="jadwal-side-panel" id="panelKelolaJadwal" hidden>
+                <div class="jadwal-side-panel" id="panelKelolaJadwal" hidden>
                     <h2 class="side-panel-title">Kelola Jadwal Mengajar</h2>
                     <p class="side-panel-sub">Tambah atau hapus jadwal kuliah yang Anda ampu (07:00 – 20:00).</p>
 
@@ -188,7 +301,7 @@
                             <span style="font-size: 12px; color: var(--muted);">Memuat daftar jadwal...</span>
                         </div>
                     </div>
-                </aside>
+                </div>
             </div>
         </main>
     </body>
