@@ -176,3 +176,14 @@ kelasRouter.patch("/:id_kelas", authenticate, requireRole("ADMIN", "DOSEN"), asy
     });
     res.status(200).json({ status: "success" });
 });
+
+kelasRouter.delete("/:id_kelas", authenticate, requireRole("ADMIN"), async (req, res) => {
+    const id_kelas = Number(req.query.id_kelas);
+    if (!Number.isInteger(id_kelas)) {
+        res.status(400).json({ status: "error", message: "id_kelas harus angka"});
+        return;
+    }
+
+    await db.kelas.delete({ where: { id_kelas: id_kelas } });
+    res.status(200).json({ status: "success", message: "kelas berhasil didelete" });
+});
