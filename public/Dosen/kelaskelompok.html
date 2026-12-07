@@ -1,8 +1,11 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <link rel="stylesheet" href="../css/style.css">
-    </head>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentasi — Le Planning</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
     <body class = "dash">
         <header class="topbar">
             <div class="topbar-inner">
@@ -26,6 +29,76 @@
                 
             </div>
         </header>
+        <main class="main">
+            <!-- Judul Halaman -->
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title">Kelas &amp; Kelompok</h1>
+                </div>
+            </div>
+
+            <div class="alert" id="kelasError" role="alert" hidden>
+                <strong class="alert-title" id="kelasErrorTitle">Terjadi Kesalahan</strong>
+                <span class="alert-body" id="kelasErrorBody">Gagal memproses data kelas dan kelompok.</span>
+            </div>
+
+            <div class="alert alert-success" id="kelasSuccess" role="status" hidden>
+                <strong class="alert-title" style="color: #067647;">Berhasil</strong>
+                <span class="alert-body" style="color: #067647;" id="kelasSuccessBody">Perubahan kelompok berhasil disimpan.</span>
+            </div>
+
+            <section class="jadwal-toolbar">
+                <div class="jadwal-nav-group">
+                    <label for="selectKelas" style="font-size: 13px; font-weight: 600;">Pilih Kelas:</label>
+                    <select id="selectKelas" class="select-input" style="width: auto; min-width: 260px;">
+                        <option value="">Memuat daftar kelas...</option>
+                    </select>
+                    <span class="badge-minggu" id="badgeTotalMhs">0 Mahasiswa</span>
+                    <span class="badge-periode-range" id="badgeTotalKelompok">0 Kelompok</span>
+                </div>
+
+                <div class="page-actions">
+                    <button type="button" class="btn-primary" id="btnBukaFormKelompok">+ Buat Kelompok</button>
+                </div>
+            </section>
+
+            <div class="jadwal-workspace" id="kelasWorkspace">
+                <section class="jadwal-calendar-area">
+                    <div class="jadwal-grid-card" style="padding: 18px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                            <div>
+                                <h2 class="side-panel-title">Daftar Kelompok</h2>
+                            </div>
+                        </div>
+
+                        <div id="daftarKelompokContainer" style="display: flex; flex-direction: column; gap: 12px;">
+                        </div>
+                    </div>
+                </section>
+                <div class="jadwal-side-panel" id="panelKelolaKelompok">
+                    <h2 class="side-panel-title" id="judulFormKelompok">Buat Kelompok Baru</h2>
+                    <form id="formBuatKelompok" class="side-panel-form">
+                        <div class="field">
+                            <label>Nama Kelompok</label>
+                            <input type="text" id="inputNamaKelompok" class="select-input" placeholder="Contoh: Kelompok 1" required>
+                        </div>
+
+                        <div class="side-panel-actions" style="margin-top: 6px;">
+                            <button type="submit" class="btn-primary" style="width: 100%;">Simpan Kelompok</button>
+                        </div>
+                    </form>
+
+                    <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--card-border);">
+                        <p class="side-panel-sub" style="margin-bottom: 10px; font-weight: 600; color: var(--text);">
+                            Mahasiswa di Kelas Ini
+                        </p>
+                        <div id="listMahasiswaKelas" style="display: flex; flex-direction: column; gap: 8px;">
+                            <span style="font-size: 12px; color: var(--muted);">Memuat daftar mahasiswa...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
 
     </body>
 </html>
