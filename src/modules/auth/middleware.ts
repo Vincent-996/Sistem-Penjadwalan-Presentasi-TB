@@ -2,6 +2,10 @@ import type { Request, Response, NextFunction } from "express";
 import "dotenv/config"
 import jwt from 'jsonwebtoken';
 import { Role } from "../../generated/prisma/enums.js";
+import { db } from "../../config/db.js";
+
+const GENERAL = ["/auth/login", "/auth/logout", "/auth/me", "/auth/change-password"];
+const PILIH_KELAS: readonly string[] = ["/kelas/tersedia", "/kelas/saya"];
 
 // Mengecek apakah role yang dicek lewat jwt itu merupakan role yang valid
 function isRole(v: unknown): v is Role {
@@ -60,4 +64,44 @@ export function requireRole(...valid: string[]) {
 export function currentUser(req: Request) {
     if (!req.user) throw Object.assign(new Error("belum terautentikasi"), { status: 401 });
     return req.user;
+}
+
+// Helper sebagai gerbang selama ganti_password masih true, kecuali untuk request general
+export function passwordGate(req: Request, res: Response, next: NextFunction) {
+    if (GENERAL.includes(req.path)) {
+        next();
+        return;
+    }
+
+    authenticate(req, res, async () => {
+        try {
+            const acc = await db.user.findUnique({
+                where: { id_user: currentUser(req).id_user },
+                select: {
+                    perlu_ganti_password: true,
+                    role: true,
+                    mahasiswa: { select: { sudah_pilih_kelas: true } }
+                }
+            });
+
+            if (!acc) {
+                res.status(401).json({ status: "error", message: "akun tidak ditemukan" }); 
+                return;
+            }
+
+            if (acc.perlu_ganti_password) {
+                res.status(403).json({ status: "error", message: "ganti password terlebih dahulu" });
+                return;
+            }
+
+            if (acc.role === "MAHASISWA" && acc.mahasiswa && !acc.mahasiswa.sudah_pilih_kelas && !PILIH_KELAS.includes(req.path)) {
+                res.status(403).json({ status: "forbidden", alasan: "pilih_kelas", message: "lengkapi kelas yang ditempuh terlebih dahulu" });
+                return;
+            }
+
+            next();
+        } catch (e) {
+            next(e);
+        }
+    });
 }

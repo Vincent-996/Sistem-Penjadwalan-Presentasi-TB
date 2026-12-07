@@ -8,6 +8,8 @@ import { mkRouter } from "./modules/matakuliah/matakuliah.js";
 import { userRouter } from "./modules/user/user.js";
 import { dashboardRouter } from "./modules/dashboard/dashboard.js";
 import { ruanganRouter } from "./modules/ruangan/ruangan.js";
+import { passwordGate } from "./modules/auth/middleware.js";
+import { kelasRouter } from "./modules/kelas/kelas.js";
 
 export const app = express();
 
@@ -16,11 +18,13 @@ app.use(express.static("public"));
 app.use(cookieParser());
 
 // Use semua router komponen modul
+app.use("/api", passwordGate); // tutup semua akses kecuali pengecualian general untuk pengecekan password sudah diubah/belum
 app.use("/api/auth", authRouter);
 app.use("/api/matakuliah", mkRouter);
 app.use("/api/user", userRouter);
 app.use("/api/dashboard", dashboardRouter);
 app.use("/api/ruangan", ruanganRouter);
+app.use("/api/kelas", kelasRouter);
 
 // Semua Routing
 app.get("/health", (_req, res) => {

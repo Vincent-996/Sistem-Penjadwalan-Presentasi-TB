@@ -94,7 +94,7 @@ authRouter.get("/me", authenticate, async (req, res) => {
         where: { id_user },
         select: {
             id_user: true, email: true, nama: true, role: true, perlu_ganti_password: true,
-            mahasiswa: { select: { NPM: true } }, dosen: { select: { NIP: true } }
+            mahasiswa: { select: { NPM: true, sudah_pilih_kelas: true } }, dosen: { select: { NIP: true } }
         }
     });
     

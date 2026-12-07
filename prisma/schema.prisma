@@ -64,6 +64,7 @@ model User {
 model Mahasiswa {
   id_user Int    @id
   NPM     String @unique @db.VarChar(10)
+  sudah_pilih_kelas Boolean @default(false)
   user    User   @relation(fields: [id_user], references: [id_user], onDelete: Cascade)
 
   notifikasi      Notifikasi[]

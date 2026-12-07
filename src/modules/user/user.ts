@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { Router } from "express";
 import { db } from "../../config/db.js";
-import { authenticate, requireRole } from "../auth/middleware.js";
+import { authenticate, currentUser, requireRole } from "../auth/middleware.js";
 import { hash } from "bcryptjs";
 import type { Role } from "../../generated/prisma/enums.js";
 
@@ -69,14 +69,19 @@ userRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
     const passwordHash = await hash(password, 10);
 
     try {
-        const user = await db.user.create({
+        await db.user.create({
         data: { email: email, nama: nama, password_hash: passwordHash, role: role as Role, ...profil }
         });
 
         res.status(201).json({ status: "success", message: "Akun berhasil dibuat" });
     } catch (error: any) {
         if (error.code === "P2002") {
-            res.status(409).json({ status: "error", message: "Gagal mendaftarkan"});
+            const target = String(error.meta?.target ?? "").toLowerCase();
+            if (target.includes("email")) { res.status(409).json({ status: "error", message: "Email sudah terdaftar" }); return; }
+            if (target.includes("npm")) { res.status(409).json({ status: "error", message: "NPM sudah terdaftar" }); return; }
+            if (target.includes("nip")) { res.status(409).json({ status: "error", message: "NIP sudah terdaftar" }); return; }
+
+            res.status(409).json({ status: "error", message: "Akun sudah terdaftar" });
             return;
         }
 
@@ -113,11 +118,34 @@ userRouter.delete("/", authenticate, requireRole("ADMIN"), async (req, res) => {
         return;
     }
 
-    try {
-        const hasil = await db.user.deleteMany({ where: { id_user: { in: ids } } });
-        res.status(200).json({ status: "success", jumlah: hasil.count });
-    } catch (e: any) {
-        if (e.code === "P2003") { res.status(409).json({ status: "error", message: "Akun masih terikat data lain" }); return; }
-        throw e;
+    const self = currentUser(req).id_user;
+    const dihapus: number[] = [];
+    const gagalHapus: { id_user: number; alasan: string }[] = [];
+
+    // delete dilakukan 1 per 1, jika gagal maka dicatat juga
+    for(const id of ids) {
+        if (id === self) {
+            gagalHapus.push({ id_user: id, alasan: "tidak bisa menghapus diri sendiri" });
+            continue;
+        }
+
+        try {
+            await db.user.delete({ where: { id_user: id } });
+            dihapus.push(id);
+        } catch (e: any) {
+            if (e.code === "P2003") {
+                gagalHapus.push( {id_user: id, alasan: "akun terikat data lain" });
+                continue;
+            }
+
+            if (e.code === "P2025") {
+                gagalHapus.push({ id_user: id, alasan: "akun tidak ditemukan" });
+                continue;
+            }
+
+            throw e;
+        }
+
+        res.status(200).json({ status: "success", dihapus, gagalHapus});
     }
 });
