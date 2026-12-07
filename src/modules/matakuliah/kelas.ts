@@ -70,7 +70,7 @@ kelasRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
         data: {
             kode_mk: kode_mk,
             id_dosen: id_dosen,
-            id_ruangan: id_ruangan ? id_ruangan : null,
+            id_ruangan: id_ruangan ?? null,
             id_periode: curSem?.id_periode ?? 1,
 
             kuota: kuota,
@@ -80,4 +80,24 @@ kelasRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
             statusSlotKelompok: "BUKA" as Slot
         }
     });
+});
+
+kelasRouter.get("/", authenticate, requireRole("MAHASISWA", "DOSEN"), async (req, res) => {
+    const { id_user, role } = (req as any).user;
+
+    if (role === "MAHASISWA") {
+        const data = await db.kelas.findMany({ select: { nama_kelas: true, statusSlotKelompok: true,
+            deadlineKelompok: true, dosen: { select: { NIP: true, user: { select: { nama: true } } } },
+            anggotaKelas: { select: { mahasiswa : { select: { NPM: true, user: { select: { nama: true } } } } } }
+          }, where: { anggotaKelas: { some : { id_mahasiswa: id_user } } } });
+        res.status(200).json({ status: "success", data: data });
+    }
+    // asumsi kalau bukan MAHASISWA pasti DOSEN karena sudah disaring requireRole
+    else {
+        const data = await db.kelas.findMany({ select: { nama_kelas: true, statusSlotKelompok: true,
+            deadlineKelompok: true, dosen: { select: { NIP: true, user: { select: { nama: true } } } },
+            anggotaKelas: { select: { mahasiswa : { select: { NPM: true, user: { select: { nama: true } } } } } }
+          }, where: { id_dosen: id_user } });
+        res.status(200).json({ status: "success", data: data });
+    }
 });
