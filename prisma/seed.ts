@@ -33,7 +33,7 @@ async function seed() {
     await db.periodeAkademik.upsert({
         where: { tahun_ajaran_semester: { tahun_ajaran: "2026/2027", semester: "GANJIL" } },
         update: {},
-        create: { tahun_ajaran: "2026/2027", semester: "GANJIL" },
+        create: { tahun_ajaran: "2026/2027", semester: "GANJIL", tgl_mulai_uts: "2026-10-19T00:00:00.000Z", tgl_selesai_uas: "2027-01-15T00:00:00.000Z" },
     });
 }
 

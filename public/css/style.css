@@ -11,7 +11,7 @@
 
 body {
     margin: 0;
-    font-family: "Segoe UI", system-ui, sans-serif;
+    font-family: Inter, "Segoe UI", system-ui, sans-serif;
     color: var(--text);
 }
 
@@ -128,6 +128,16 @@ body {
     color: var(--muted);
 }
 
+.alert {
+    margin: 0 0 12px;
+    padding: 8px 10px;
+    font-size: 12px;
+    border: 1px solid #FDA29B;
+    border-radius: 4px;
+    background: #FEF3F2;
+    color: #B42318;
+}
+
 .field input.is-error {
     border-color: #D92D20;
 }
@@ -138,7 +148,6 @@ body {
     border: 1px solid #F5C2C0;
     border-radius: 6px;
     background: #FDF3F3;
-    font-size: 12px;
 }
 
 .alert[hidden] {
@@ -431,6 +440,11 @@ body.dash {
     cursor: default;
 }
 
+span.nav-link:hover {
+    color: var(--muted);
+    background: transparent;
+}
+
 .table-wrap {
     background: #fff;
     border: 1px solid var(--card-border);
@@ -589,6 +603,125 @@ body.dash {
     border-radius: 4px;
     width: 20px;
     height: 17px;
+}
+.konten_mahasiswa .top_row{
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 10px;
+}
+.konten_mahasiswa h2{
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+.kelas_diikuti {
+    background-color: white;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 16px;
+    .daftar_kelas{
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        overflow: auto;
+    }
+    .class_card{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px;
+        background-color:var(--bg);
+        border: 1px solid var(--card-border);
+        border-radius: 8px;
+        height: 50px;
+        .class_code{
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--card-border);
+            background-color: #EEECE6;
+            border-radius: 5px;
+            font-weight: 500;
+        }
+    }
+}
+.pengingat_presentasi {
+    background-color: white;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 16px;
+    .daftar_presentasi{
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        overflow: auto;
+    }
+    .presentation_card {
+        gap: 5px;
+        display: flex;
+        flex-direction: column;
+        padding: 10px;
+        background-color:var(--bg);
+        border: 1px solid var(--card-border);
+        border-radius: 8px;
+        min-height: 50px;
+        .top{
+            color: var(--muted);
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+            font-size: 12px;
+        }
+        .matkul{
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .presentation_group{
+            color: var(--muted);
+            font-size: 12px;
+        }
+    }
+}
+.riwayat_presentasi {
+    background-color: white;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 16px;
+}
+.konten_mahasiswa .riwayat_presentasi .daftar_riwayat{
+    font-size: 13px;
+    border: 1px solid var(--card-border);
+    .riwayat_card{
+        border: 1px solid var(--card-border);
+        display: grid;
+        grid-template-columns: 1.5fr 2fr 1fr 1fr 1fr;
+        gap: 15px;
+        align-items: center;
+        justify-content: center;
+        padding: 5px;
+        min-height: 40px;
+        .tanggal_card{
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+    }
+    .header_riwayat{
+        border: 1px solid var(--card-border);
+        color: var(--muted);
+        display: grid;
+        grid-template-columns: 1.5fr 2fr 1fr 1fr 1fr;
+        align-items: center;
+        gap: 15px;
+        justify-content: center;
+        padding: 5px;
+        min-height: 36px;
+        background-color: var(--bg);
+
+    }
+
 }
 .dosen-grid {
     display: grid;
@@ -1182,4 +1315,68 @@ body.dash {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
+}
+.matkul_card{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid var(--card-border);
+    flex-direction: column;
+    padding: 5px;
+    .matkul_card_header{
+        display: flex;
+        width:258px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 5px;
+        padding-bottom: 5px;
+        .kode_matkul{
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .nama_matkul{
+            font-size: 13px;
+            font-weight: bold;
+        }
+    }
+}
+
+.opsi_kelas{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap : 5px;
+    .btn_kelas{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px;
+        font-size: 13px;
+        height: 30px;
+        width: 150px;
+        border: 1px solid var(--line);  
+    }
+}
+
+#panelTambahJadwal .submit_jadwal{
+    margin-top: 5px;
+    width: 258px;
+    height: 36px;
+}
+
+.opsi_kelas .btn_kelas.kelas_terpilih {
+    background-color: #EFF4FF;
+    border-color: #2456B3;
+    color: #2456B3;
+    font-weight: 600;
+}
+
+.opsi_kelas .btn_kelas.kelas_terpilih .matkul_kelas_waktu {
+    color: #2456B3;
+}
+
+.opsi_kelas .btn_kelas:not(.kelas_terpilih):hover {
+    background-color: #F5F8FF;
+    border-color: #93B4EC;
 }
