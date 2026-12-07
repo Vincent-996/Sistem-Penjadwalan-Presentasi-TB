@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import { Router } from "express";
 import { compare, hash } from "bcryptjs";
 import { db } from "../../config/db.js";
-import { authenticate } from "./middleware.js";
+import { authenticate, currentUser } from "./middleware.js";
 
 export const authRouter = Router();
 
@@ -49,7 +49,7 @@ authRouter.post("/logout", (_req, res) => {
 });
 
 authRouter.post("/change-password", authenticate, async (req, res) => {
-    const user_id = (req as any).user.id_user;
+    const user_id = currentUser(req).id_user;
     const oldPassword = req.body.oldPass;
     const newPassword = req.body.newPass;
 
@@ -89,7 +89,7 @@ authRouter.post("/change-password", authenticate, async (req, res) => {
 
 // Routing GET  
 authRouter.get("/me", authenticate, async (req, res) => {
-    const { id_user } = (req as any).user;
+    const { id_user } = currentUser(req);
     const user = await db.user.findUnique({
         where: { id_user },
         select: {
