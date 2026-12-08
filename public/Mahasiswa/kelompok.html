@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Dasbor Mahasiswa — Le Planning</title>
         <link rel="stylesheet" href="../css/style.css">
-        <script type="module" src="../js/dashboard-mahasiswa.js"></script>
+        <script type="module" src="../js/kelompok-mahasiswa.js"></script>
     </head>
     <body class="dash">
         <header class="topbar">
@@ -25,6 +25,56 @@
                     <button type="button" class="btn-ghost" id="notifikasi">Notifikasi <span class="num">3</span></button>
                     <button type="button" class="btn-ghost" id="logout">Keluar</button>
                 </div>
-                
             </div>
         </header>
+        <main class="main">
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title">Kelas dan Kelompok</h1>
+                    <div class="field">
+                        <!-- <label for="mkDanKelas">Mata kuliah &amp; kelas</label> -->
+                        <select id="mkDanKelas" class="select-input" required>
+                            <option value="">Pilih mata kuliah &amp; kelas</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <section class="expanding-card">
+                <div>
+                    <p class="identity-name"></p>
+                </div>
+                
+                <section class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Kelompok</th>
+                                <th>Anggota</th>
+                                <th>Kapasitas</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody"></tbody>
+                    </table>
+                </section>
+            </section>
+
+            <section class="form-panel">
+                <div>
+                    <p class="identity-name">Pindah ke Kelompok</p>
+
+                    <div class="page-actions">
+                        <p class="identity-meta">
+                            <select id="selectorKelompok" class="select-input" required>
+                                <option value="">Pilih Kelompok</option>
+                            </select>
+                        </p>
+                        
+                        <button type="button" class="btn-primary" id="btnPindahKelompok">Pindah Kelompok</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </body>
+</html>
