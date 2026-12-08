@@ -4,6 +4,13 @@ const selectorKelompok = document.querySelector("#selectorKelompok");
 const btnPindahKelompok = document.querySelector("#btnPindahKelompok");
 const namaMk = document.querySelector("p.identity-name");
 
+const logoutBtn = document.getElementById("logout");
+
+logoutBtn.addEventListener("click", async() => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    location.replace("/login.html");
+});
+
 let data = [];
 let kelompok = [];
 let i, j, k;

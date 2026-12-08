@@ -4,6 +4,22 @@ const errorTitle = document.getElementById("jadwalErrorTitle");
 const errorBody = document.getElementById("jadwalErrorBody");
 const successAlert = document.getElementById("jadwalSuccess");
 const successBody = document.getElementById("jadwalSuccessBody");
+const workspaceEl = document.getElementById("jadwalWorkspace");
+const sidePanelEl = document.getElementById("panelTambahJadwal");
+const logoutBtn = document.getElementById("logout");
+
+logoutBtn.addEventListener("click", async() => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    location.replace("/login.html");
+});
+
+function aturTampilanFormJadwal(sudahPunyaJadwal) {
+    if (!workspaceEl || !sidePanelEl) return;
+
+    // Jika sudah punya jadwal -> sembunyikan form & lebarkan kalender
+    sidePanelEl.hidden = sudahPunyaJadwal;
+    workspaceEl.classList.toggle("is-panel-closed", sudahPunyaJadwal);
+}
 
 function tampilkanError(pesan) {
     if (successAlert) successAlert.hidden = true;
@@ -79,5 +95,11 @@ formJadwal?.addEventListener("submit", (event) => {
 
     tampilkanSukses("Jadwal berhasil disimpan");
     console.log("Payload jadwal yang akan dikirim:", payload);
+
+    aturTampilanFormJadwal(true);
     // Nanti kalau endpoint sudah siap, kirim `JSON.stringify({ jadwal: payload })` via fetch()
 });
+
+
+const DUMMY_SUDAH_PUNYA_JADWAL = false; // Ubah ke true untuk simulasi sudah punya jadwal
+aturTampilanFormJadwal(DUMMY_SUDAH_PUNYA_JADWAL);
