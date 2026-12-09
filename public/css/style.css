@@ -462,7 +462,7 @@ body.dash {
     background: #FEF3F2;
 }
 
-.btn-danger:disabled {
+.btn-danger:disabled, .btn-primary:disabled {
     opacity: .5;
     cursor: default;
 }
