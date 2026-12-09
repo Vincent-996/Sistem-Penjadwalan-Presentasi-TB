@@ -6,6 +6,7 @@ import { hash } from "bcryptjs";
 import type { Role } from "../../generated/prisma/enums.js";
 
 export const userRouter = Router();
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Routing CRUD
 userRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
@@ -19,6 +20,11 @@ userRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
     // Validasi Request
     if (!email || !nama || !password || !role) {
         res.status(400).json({ status: "error", message: "Semua field harus diisi" });
+        return;
+    }
+
+    if (!EMAIL_REGEX.test(email)) {
+        res.status(400).json({ status: "error", message: "Format email tidak valid" });
         return;
     }
 
@@ -37,7 +43,7 @@ userRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
         const npmExist = await db.mahasiswa.findUnique({ where: { NPM: npm } });
         if (npmExist) {
             res.status(409).json({ status: "error", message: "NPM sudah terdaftar" });
-            return; 
+            return;
         }
 
         profil = { mahasiswa: { create: { NPM: npm } } };
@@ -50,7 +56,7 @@ userRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
         const nipExist = await db.dosen.findUnique({ where: { NIP: nip } });
         if (nipExist) {
             res.status(409).json({ status: "error", message: "NIP sudah terdaftar" });
-            return; 
+            return;
         }
 
         profil = { dosen: { create: { NIP: nip } } };
@@ -59,7 +65,7 @@ userRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
     }
 
     // Cek duplikasi
-    const emaiLExist = await db.user.findUnique({ where: { email: email } } );
+    const emaiLExist = await db.user.findUnique({ where: { email: email } });
     if (emaiLExist) {
         res.status(409).json({ status: "error", message: "Email sudah terdaftar" });
         return;
@@ -70,7 +76,7 @@ userRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
 
     try {
         await db.user.create({
-        data: { email: email, nama: nama, password_hash: passwordHash, role: role as Role, ...profil }
+            data: { email: email, nama: nama, password_hash: passwordHash, role: role as Role, ...profil }
         });
 
         res.status(201).json({ status: "success", message: "Akun berhasil dibuat" });
@@ -123,7 +129,7 @@ userRouter.delete("/", authenticate, requireRole("ADMIN"), async (req, res) => {
     const gagalHapus: { id_user: number; alasan: string }[] = [];
 
     // delete dilakukan 1 per 1, jika gagal maka dicatat juga
-    for(const id of ids) {
+    for (const id of ids) {
         if (id === self) {
             gagalHapus.push({ id_user: id, alasan: "tidak bisa menghapus diri sendiri" });
             continue;
@@ -134,7 +140,7 @@ userRouter.delete("/", authenticate, requireRole("ADMIN"), async (req, res) => {
             dihapus.push(id);
         } catch (e: any) {
             if (e.code === "P2003") {
-                gagalHapus.push( {id_user: id, alasan: "akun terikat data lain" });
+                gagalHapus.push({ id_user: id, alasan: "akun terikat data lain" });
                 continue;
             }
 
@@ -145,7 +151,47 @@ userRouter.delete("/", authenticate, requireRole("ADMIN"), async (req, res) => {
 
             throw e;
         }
-
-        res.status(200).json({ status: "success", dihapus, gagalHapus});
     }
+
+    res.status(200).json({ status: "success", dihapus, gagalHapus, jumlah: dihapus.length });
+});
+
+userRouter.patch("/:id_user/reset-kelas", authenticate, requireRole("ADMIN"), async (req, res) => {
+    const id_user = Number(req.params.id_user);
+    if (!Number.isInteger(id_user) || id_user <= 0) {
+        res.status(400).json({ status: "error", message: "id_user tidak valid" });
+        return;
+    }
+
+    const mhs = await db.mahasiswa.findUnique({ where: { id_user } });
+    if (!mhs) {
+        res.status(404).json({ status: "error", message: "mahasiswa tidak ditemukan" });
+        return;
+    }
+
+    await db.mahasiswa.update({ where: { id_user }, data: { sudah_pilih_kelas: false } });
+    res.status(200).json({ status: "success", message: "kunci pemilihan kelas mahasiswa dibuka" });
+});
+
+userRouter.patch("/:id_user/reset-password", authenticate, requireRole("ADMIN"), async (req, res) => {
+    const id_user = Number(req.params.id_user);
+    const password = typeof req.body.password === "string" ? req.body.password : "";
+    if (!Number.isInteger(id_user) || id_user <= 0) {
+        res.status(400).json({ status: "error", message: "id_user tidak valid" });
+        return;
+    }
+    if (password.length < 8) {
+        res.status(400).json({ status: "error", message: "password sementara minimal 8 karakter" });
+        return;
+    }
+
+    const user = await db.user.findUnique({ where: { id_user } });
+    if (!user) {
+        res.status(404).json({ status: "error", message: "akun tidak ditemukan" });
+        return;
+    }
+
+    const password_hash = await hash(password, 10);
+    await db.user.update({ where: { id_user }, data: { password_hash, perlu_ganti_password: true } });
+    res.status(200).json({ status: "success", message: "password sementara berhasil direset" });
 });

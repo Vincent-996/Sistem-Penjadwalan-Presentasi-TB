@@ -7,6 +7,25 @@ import { db } from "../../config/db.js";
 const GENERAL = ["/auth/login", "/auth/logout", "/auth/me", "/auth/change-password"];
 const PILIH_KELAS: readonly string[] = ["/kelas/tersedia", "/kelas/saya"];
 
+// Simpan token yang sudah logout / invalid sebelum expired
+const revokedTokens = new Map<string, number>();
+
+export function revokeToken(token: string | undefined, secret: string | undefined) {
+    if (!token) return;
+    let expMs = Date.now() + 24 * 60 * 60 * 1000;
+    if (secret) {
+        const decoded = jwt.decode(token);
+        if (decoded && typeof decoded === "object" && typeof decoded.exp === "number") {
+            expMs = decoded.exp * 1000;
+        }
+    }
+    revokedTokens.set(token, expMs);
+    const now = Date.now();
+    for (const [t, exp] of revokedTokens) {
+        if (exp <= now) revokedTokens.delete(t);
+    }
+}
+
 // Mengecek apakah role yang dicek lewat jwt itu merupakan role yang valid
 function isRole(v: unknown): v is Role {
     return typeof v === "string" && (Object.values(Role) as string[]).includes(v);
@@ -24,6 +43,12 @@ export function authenticate(req: Request, res: Response, next: NextFunction) {
 
     if (!secret) {
         res.status(500).json({ status: "error", message: "secret belum di konfigurasi" });
+        return;
+    }
+
+    const revokedExp = revokedTokens.get(token);
+    if (revokedExp && revokedExp > Date.now()) {
+        res.status(401).json({ status: "error", message: "session sudah tidak berlaku" });
         return;
     }
 
@@ -52,7 +77,7 @@ export function requireRole(...valid: string[]) {
 
         // Handling hak akses
         if (!valid.includes(user.role)) {
-            res.status(403).json({ status: "forbidden", message: "user tidak berhak mengakses."});
+            res.status(403).json({ status: "forbidden", message: "user tidak berhak mengakses." });
             return;
         }
 
@@ -85,7 +110,7 @@ export function passwordGate(req: Request, res: Response, next: NextFunction) {
             });
 
             if (!acc) {
-                res.status(401).json({ status: "error", message: "akun tidak ditemukan" }); 
+                res.status(401).json({ status: "error", message: "akun tidak ditemukan" });
                 return;
             }
 

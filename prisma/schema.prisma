@@ -121,12 +121,13 @@ model Ruangan {
 }
 
 model JadwalPresentasi {
-  id_jadwalP  Int      @id @default(autoincrement())
-  tanggal     DateTime @db.Date
-  jam_mulai   DateTime @db.Time
-  jam_selesai DateTime @db.Time
-  id_ruangan  Int
-  catatan     String?  @db.VarChar(255)
+  id_jadwalP   Int      @id @default(autoincrement())
+  tanggal      DateTime @db.Date
+  jam_mulai    DateTime @db.Time
+  jam_selesai  DateTime @db.Time
+  id_ruangan   Int
+  catatan      String?  @db.VarChar(255)
+  dibaca_dosen Boolean  @default(false)
 
   ruangan Ruangan @relation(fields: [id_ruangan], references: [id_ruangan], onDelete: Restrict)
 

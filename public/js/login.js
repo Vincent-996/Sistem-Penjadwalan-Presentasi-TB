@@ -4,6 +4,8 @@ const passInput = document.getElementById("password");
 const errorP = document.getElementById("loginMessage");
 const submitBtn = form.querySelector("button[type=submit]");
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
     clearError();
@@ -16,6 +18,11 @@ form.addEventListener("submit", async (event) => {
         return;
     }
 
+    if (!EMAIL_REGEX.test(email)) {
+        showError("Gagal masuk", "Format email tidak valid!");
+        return;
+    }
+
     submitBtn.disabled = true;
     try {
         const req = await fetch("/api/auth/login", {
@@ -23,11 +30,12 @@ form.addEventListener("submit", async (event) => {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email, password })
         });
-        
+
         const res = await req.json();
 
         if (!req.ok) {
-            showError("Gagal masuk", res.message)
+            showError("Gagal masuk", res.message);
+            emailInput.value = "";
             passInput.value = "";
             return;
         }

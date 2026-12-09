@@ -4,6 +4,7 @@ import { authenticate, currentUser, requireRole } from "../auth/middleware.js";
 import { db } from "../../config/db.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { withTx } from "../../config/tx.js";
+import { bacaMenit, keHHMM, waktuBentrok } from "../../utils/time.js";
 
 export const kelasRouter = Router();
 
@@ -190,6 +191,14 @@ kelasRouter.get("/tersedia", authenticate, requireRole("MAHASISWA"), async (_req
             id_kelas: true, nama_kelas: true, kode_mk: true, kuota: true,
             mataKuliah: { select: { nama_mk: true, sks: true } },
             dosen: { select: { NIP: true, user: { select: { nama: true } } } },
+            ruangan: { select: { id_ruangan: true, nama_ruangan: true } },
+            jadwal: {
+                orderBy: [{ hari: "asc" }, { jam_mulai: "asc" }],
+                select: {
+                    id_jadwal: true, hari: true, jam_mulai: true, jam_selesai: true,
+                    ruangan: { select: { nama_ruangan: true } }
+                }
+            },
             _count: { select: { anggotaKelas: true } }
         }
     });
@@ -197,13 +206,16 @@ kelasRouter.get("/tersedia", authenticate, requireRole("MAHASISWA"), async (_req
     res.status(200).json({ status: "success", data: { periode, kelas } });
 });
 
-// Mahasiswa mengisi kelas yang ditempuh, sekali di awal
+// Mahasiswa cuman boleh mengisi jadwal semesternya sekali, dikunci setelah save
 kelasRouter.put("/saya", authenticate, requireRole("MAHASISWA"), async (req, res) => {
     const { id_user } = currentUser(req);
 
     const mhs = await db.mahasiswa.findUnique({ where: { id_user }, select: { sudah_pilih_kelas: true } });
     if (!mhs) { res.status(404).json({ status: "error", message: "data mahasiswa tidak ditemukan" }); return; }
-    if (mhs.sudah_pilih_kelas) { res.status(403).json({ status: "forbidden", message: "kelas sudah dikunci, hubungi admin untuk perubahan" }); return; }
+    if (mhs.sudah_pilih_kelas) {
+        res.status(409).json({ status: "error", message: "jadwal kuliah sudah disimpan dan dikunci" });
+        return;
+    }
 
     const ids = req.body.id_kelas;
     if (!Array.isArray(ids) || !ids.every((x) => Number.isInteger(x) && x > 0)) {
@@ -218,10 +230,31 @@ kelasRouter.put("/saya", authenticate, requireRole("MAHASISWA"), async (req, res
 
     try {
         await withTx(async (tx) => {
+            const kelasLama = await tx.anggotaKelas.findMany({
+                where: { id_mahasiswa: id_user },
+                select: { id_kelas: true }
+            });
+            const setBaru = new Set(ids);
+            const dilepas = kelasLama.map((k) => k.id_kelas).filter((id) => !setBaru.has(id));
+
+            if (dilepas.length > 0) {
+                const diKelompok = await tx.anggotaKelompok.findFirst({
+                    where: { id_mahasiswa: id_user, id_kelas: { in: dilepas } },
+                    select: { kelas: { select: { kode_mk: true, nama_kelas: true } }, kelompok: { select: { nama_kelompok: true } } }
+                });
+                if (diKelompok) {
+                    throw Object.assign(
+                        new Error(`tidak dapat melepas kelas ${diKelompok.kelas.kode_mk} ${diKelompok.kelas.nama_kelas} karena Anda masih terdaftar di ${diKelompok.kelompok.nama_kelompok}`),
+                        { status: 409 }
+                    );
+                }
+            }
+
             const kelas = await tx.kelas.findMany({
                 where: { id_kelas: { in: ids } },
                 select: {
                     id_kelas: true, kode_mk: true, id_periode: true, nama_kelas: true, kuota: true,
+                    jadwal: { select: { hari: true, jam_mulai: true, jam_selesai: true } },
                     _count: { select: { anggotaKelas: true } }
                 }
             });
@@ -232,7 +265,30 @@ kelasRouter.put("/saya", authenticate, requireRole("MAHASISWA"), async (req, res
             const mk = kelas.map((k) => k.kode_mk);
             if (new Set(mk).size !== mk.length) throw Object.assign(new Error("tidak boleh memilih dua kelas untuk mata kuliah yang sama"), { status: 409 });
 
-            const penuh = kelas.find((k) => k._count.anggotaKelas >= k.kuota);
+            for (let i = 0; i < kelas.length; i++) {
+                for (let j = i + 1; j < kelas.length; j++) {
+                    const k1 = kelas[i];
+                    const k2 = kelas[j];
+                    for (const j1 of k1.jadwal ?? []) {
+                        const m1 = bacaMenit(j1.jam_mulai);
+                        const s1 = bacaMenit(j1.jam_selesai);
+                        for (const j2 of k2.jadwal ?? []) {
+                            if (j1.hari !== j2.hari) continue;
+                            const m2 = bacaMenit(j2.jam_mulai);
+                            const s2 = bacaMenit(j2.jam_selesai);
+                            if (waktuBentrok(m1, s1, m2, s2)) {
+                                throw Object.assign(
+                                    new Error(`jadwal ${k1.kode_mk} ${k1.nama_kelas} bentrok dengan ${k2.kode_mk} ${k2.nama_kelas} (${j1.hari} ${keHHMM(m1)}-${keHHMM(s1)})`),
+                                    { status: 409 }
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+
+            const setLama = new Set(kelasLama.map((k) => k.id_kelas));
+            const penuh = kelas.find((k) => !setLama.has(k.id_kelas) && k._count.anggotaKelas >= k.kuota);
             if (penuh) throw Object.assign(new Error("kelas " + penuh.nama_kelas + " sudah penuh"), { status: 409 });
 
             await tx.anggotaKelas.deleteMany({ where: { id_mahasiswa: id_user } });
@@ -296,8 +352,8 @@ kelasRouter.post("/:id_kelas/anggota", authenticate, requireRole("ADMIN"), async
     res.status(200).json({ status: "success", ditambahkan, gagal });
 });
 
-// Admin dan Dosen pemilik kelas melihat list mahasiswa
-kelasRouter.get("/:id_kelas/anggota", authenticate, requireRole("ADMIN", "DOSEN"), async (req, res) => {
+// Admin, Dosen pemilik kelas, dan Mahasiswa anggota kelas melihat list mahasiswa
+kelasRouter.get("/:id_kelas/anggota", authenticate, requireRole("ADMIN", "DOSEN", "MAHASISWA"), async (req, res) => {
     const { id_user, role } = currentUser(req);
     const id_kelas = Number(req.params.id_kelas);
     if (!Number.isInteger(id_kelas) || id_kelas <= 0) { res.status(400).json({ status: "error", message: "id_kelas harus angka" }); return; }
@@ -305,6 +361,10 @@ kelasRouter.get("/:id_kelas/anggota", authenticate, requireRole("ADMIN", "DOSEN"
     const kelas = await db.kelas.findUnique({ where: { id_kelas }, select: { id_dosen: true } });
     if (!kelas) { res.status(404).json({ status: "error", message: "id_kelas tidak terdaftar" }); return; }
     if (role === "DOSEN" && kelas.id_dosen !== id_user) { res.status(403).json({ status: "forbidden", message: "kelas ini bukan milik anda" }); return; }
+    if (role === "MAHASISWA") {
+        const anggota = await db.anggotaKelas.findUnique({ where: { id_mahasiswa_id_kelas: { id_mahasiswa: id_user, id_kelas } } });
+        if (!anggota) { res.status(403).json({ status: "forbidden", message: "anda bukan anggota kelas ini" }); return; }
+    }
 
     const data = await db.anggotaKelas.findMany({
         where: { id_kelas },
