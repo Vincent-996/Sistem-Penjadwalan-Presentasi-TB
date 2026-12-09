@@ -64,6 +64,7 @@ model User {
 model Mahasiswa {
   id_user Int    @id
   NPM     String @unique @db.VarChar(10)
+  sudah_pilih_kelas Boolean @default(false)
   user    User   @relation(fields: [id_user], references: [id_user], onDelete: Cascade)
 
   notifikasi      Notifikasi[]
@@ -120,12 +121,13 @@ model Ruangan {
 }
 
 model JadwalPresentasi {
-  id_jadwalP  Int      @id @default(autoincrement())
-  tanggal     DateTime @db.Date
-  jam_mulai   DateTime @db.Time
-  jam_selesai DateTime @db.Time
-  id_ruangan  Int
-  catatan     String?  @db.VarChar(255)
+  id_jadwalP   Int      @id @default(autoincrement())
+  tanggal      DateTime @db.Date
+  jam_mulai    DateTime @db.Time
+  jam_selesai  DateTime @db.Time
+  id_ruangan   Int
+  catatan      String?  @db.VarChar(255)
+  dibaca_dosen Boolean  @default(false)
 
   ruangan Ruangan @relation(fields: [id_ruangan], references: [id_ruangan], onDelete: Restrict)
 
