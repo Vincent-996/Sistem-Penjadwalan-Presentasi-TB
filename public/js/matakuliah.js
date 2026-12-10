@@ -19,12 +19,54 @@ const submitBtn = document.getElementById("submitBtn");
 const kodeMkInput = document.getElementById("kodeMk");
 const namaMkInput = document.getElementById("namaMk");
 const sksInput = document.getElementById("sks");
+const banyakKelasInput = document.getElementById("banyakKelas");
+const wrapBanyakKelas = document.getElementById("wrapBanyakKelas");
+const kelasContainer = document.getElementById("kelasContainer");
 
 let data = [];
+let dosenList = [];
+let ruanganList = [];
 let halaman = 1;
 let kataCari = "";
 let editKode = null;
 const terpilih = new Set();
+
+async function muatDosenDanRuangan() {
+    try {
+        const [rD, rR] = await Promise.all([fetch("/api/user?role=DOSEN"), fetch("/api/ruangan")]);
+        if (rD.ok) dosenList = (await rD.json()).data || [];
+        if (rR.ok) ruanganList = (await rR.json()).data || [];
+    } catch { } // ignore
+}
+
+function renderKelasInputs() {
+    const count = Number(banyakKelasInput.value || 0);
+    kelasContainer.replaceChildren();
+    if (editKode !== null || !Number.isInteger(count) || count <= 0) return;
+
+    for (let i = 0; i < Math.min(count, 10); i++) {
+        const huruf = String.fromCharCode(65 + i);
+        const row = document.createElement("div");
+        row.className = "form-grid";
+        row.style.padding = "8px";
+        row.style.border = "1px solid var(--card-border)";
+        row.style.borderRadius = "6px";
+        row.dataset.kelasIdx = String(i);
+
+        const dosenOpts = dosenList.map((d) => `<option value="${d.id_user}">${d.nama}</option>`).join("");
+        const ruangOpts = `<option value="">-- Opsional --</option>` + ruanganList.map((r) => `<option value="${r.id_ruangan}">${r.nama_ruangan}</option>`).join("");
+
+        row.innerHTML = `
+            <div class="field"><label>Kelas ${huruf}</label><input class="inp-nama-kelas" value="${huruf}" maxlength="5"></div>
+            <div class="field"><label>Dosen</label><select class="select-input inp-dosen-kelas">${dosenOpts}</select></div>
+            <div class="field"><label>Ruangan</label><select class="select-input inp-ruangan-kelas">${ruangOpts}</select></div>
+            <div class="field"><label>Kuota</label><input class="inp-kuota-kelas" type="number" min="1" value="40"></div>
+        `;
+        kelasContainer.append(row);
+    }
+}
+
+banyakKelasInput.addEventListener("input", renderKelasInputs);
 
 function showAlert(element, message) {
     element.hidden = false;
@@ -95,7 +137,18 @@ function actionCell(mataKuliah) {
     editButton.className = "btn-ghost";
     editButton.textContent = "Edit";
     editButton.addEventListener("click", () => startEdit(mataKuliah));
-    cell.append(editButton);
+
+    const kelasLink = document.createElement("a");
+    kelasLink.className = "btn-ghost";
+    kelasLink.href = "./kelas.html";
+    kelasLink.textContent = "Kelas";
+
+    const ujianLink = document.createElement("a");
+    ujianLink.className = "btn-ghost";
+    ujianLink.href = "./jadwal.html";
+    ujianLink.textContent = "Ujian";
+
+    cell.append(editButton, kelasLink, ujianLink);
 
     return cell;
 }
@@ -139,6 +192,8 @@ function resetForm() {
     editKode = null;
     form.reset();
     kodeMkInput.readOnly = false;
+    wrapBanyakKelas.hidden = false;
+    kelasContainer.replaceChildren();
     panelTitle.textContent = "Tambah Mata Kuliah";
     submitBtn.textContent = "Simpan";
     formError.hidden = true;
@@ -148,6 +203,8 @@ function startEdit(mataKuliah) {
     editKode = mataKuliah.kode_mk;
     kodeMkInput.value = mataKuliah.kode_mk;
     kodeMkInput.readOnly = true;
+    wrapBanyakKelas.hidden = true;
+    kelasContainer.replaceChildren();
     namaMkInput.value = mataKuliah.nama_mk;
     sksInput.value = mataKuliah.sks;
     panelTitle.textContent = "Edit Mata Kuliah";
@@ -261,6 +318,19 @@ form.addEventListener("submit", async (event) => {
     }
 
     const sedangEdit = editKode !== null;
+    let payload = sedangEdit
+        ? { nama_mk: nama, sks }
+        : { kode_mk: kode, nama_mk: nama, sks };
+
+    if (!sedangEdit && kelasContainer.children.length > 0) {
+        payload.kelas_list = [...kelasContainer.children].map((row) => ({
+            nama_kelas: row.querySelector(".inp-nama-kelas").value.trim(),
+            id_dosen: Number(row.querySelector(".inp-dosen-kelas").value),
+            id_ruangan: row.querySelector(".inp-ruangan-kelas").value ? Number(row.querySelector(".inp-ruangan-kelas").value) : null,
+            kuota: Number(row.querySelector(".inp-kuota-kelas").value)
+        }));
+    }
+
     submitBtn.disabled = true;
     try {
         const res = await fetch(
@@ -268,11 +338,7 @@ form.addEventListener("submit", async (event) => {
             {
                 method: sedangEdit ? "PATCH" : "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(
-                    sedangEdit
-                        ? { nama_mk: nama, sks }
-                        : { kode_mk: kode, nama_mk: nama, sks }
-                )
+                body: JSON.stringify(payload)
             }
         );
         if (res.status === 401) { location.replace("/login.html"); return; }
@@ -304,4 +370,4 @@ document.getElementById("logout").addEventListener("click", async () => {
 
 document.getElementById("importBtn").addEventListener("click", identifyCSV);
 
-await load();
+await Promise.all([muatDosenDanRuangan(), load()]);
