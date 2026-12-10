@@ -50,7 +50,9 @@ form.addEventListener("submit", async (event) => {
             return;
         }
 
-        location.replace("/login.html");
+        msg.classList.add("alert-success");
+        showError("Berhasil", res.message || "Password berhasil diganti, silahkan login kembali.");
+        setTimeout(() => location.replace("/login.html"), 1200);
     } catch {
         showError("Gagal terhubung", "Tidak dapat terhubung dengan server.");
     } finally {
