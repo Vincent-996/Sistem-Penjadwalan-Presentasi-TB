@@ -1,187 +1,123 @@
-const main = document.querySelector("main");
-const listError = document.getElementById("listError");
-
-function showAlert(element, message) {
-    element.hidden = false;
-    element.querySelector(".alert-body").textContent = message;
-}
-
-const pickerOpts = {
-  types: [
-    {
-      description: "Spreadsheet",
-      accept: {
-        "text/csv": [".csv"]
-      },
-    },
-  ],
-  excludeAcceptAllOption: true,
-  multiple: false,
+const pageCategory = {
+    "dosen.html": "dosen",
+    "mahasiswa.html": "mahasiswa",
+    "ruangan.html": "ruangan",
+    "matakuliah.html": "matakuliah",
+    "kelas.html": "kelas"
 };
 
-const csvHeaders = 
-{
-    "nama,nip,email": "dosen",
-    "nama,npm,email": "mahasiswa",
-    "nama_ruangan,kapasitas_ruangan": "ruangan",
-    "kode_mk,nama_mk,sks": "matakuliah"
-};
-
-const tableHeaders =
-{
-    "dosen": ["nama", "nip", "email"],
-    "mahasiswa": ["nama", "npm", "email"],
-    "ruangan": ["nama_ruangan", "kapasitas_ruangan"],
-    "matakuliah": ["kode_mk", "nama_mata_kuliah", "sks"]
+function detectCategory() {
+    const file = location.pathname.split("/").pop() || "";
+    return pageCategory[file] || "matakuliah";
 }
 
-const popupHeaders = {};
-const popupSection = document.createElement("section");
-popupSection.classList.add("popup-window");
-popupSection.innerHTML =
-`Preview Data to Import
-<section class="table-wrap">
-    <table class="table">
-        <thead>
-            <tr>
-            </tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-    </table>
-</section>
-<div>
-<button class="btn-primary">Import</button>
-<button class="btn-ghost">Cancel</button>
-</div>`;
-const confirmImport = popupSection.querySelector(".btn-primary");
-const thead = popupSection.querySelector("thead");
-const tbody = popupSection.querySelector("tbody");
-let lines, category;
-confirmImport.addEventListener("click", async () =>
-{
-    confirmImport.textContent = "Memproses...";
-    let res;
-    const targetAPI = (category === "dosen" || category === "mahasiswa") ? "user" : category;
+export function identifyCSV(forcedCategory) {
+    const defaultCat = typeof forcedCategory === "string" ? forcedCategory : detectCategory();
 
-    let i, j;
-    // insert to db
-    for (i = 1; i < lines.length; i++)
-    {
-        const body = {};
-        const line = lines[i].split(",");
-        for (j = 0; j < tableHeaders[category].length; j++)
-        {
-            body[tableHeaders[category][j]] = line[j] ? line[j] : null;
-        }
+    const overlay = document.createElement("section");
+    overlay.className = "popup-window";
+    overlay.innerHTML = `
+        <div class="form-panel" style="width: min(560px, 92vw); display: block; gap: 0;">
+            <h2 class="panel-title">Import Data Excel / CSV</h2>
+            <p class="panel-sub">Unggah file .xlsx, .xls, atau .csv sesuai template sistem (maks 10 MB).</p>
 
-        if (category === "dosen")
-        {
-            body.role = "DOSEN";
-            body.password = "placeholder";
-        }
-        else if (category === "mahasiswa")
-        {
-            body.role = "MAHASISWA";
-            body.password = "placeholder";
-        }
+            <div class="field">
+                <label for="modalImportKategori">Kategori Data</label>
+                <select id="modalImportKategori" class="select-input">
+                    <option value="dosen">Dosen</option>
+                    <option value="mahasiswa">Mahasiswa</option>
+                    <option value="ruangan">Ruangan</option>
+                    <option value="matakuliah">Mata Kuliah</option>
+                    <option value="kelas">Kelas</option>
+                    <option value="jadwal">Jadwal Kuliah</option>
+                    <option value="ujian">Jadwal Ujian</option>
+                </select>
+            </div>
 
-        res = await fetch(`/api/${targetAPI}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body)
-        });
+            <div style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+                <a id="modalDownloadXlsx" class="btn-ghost" href="/api/import/template/${defaultCat}" download>Unduh Template (.xlsx)</a>
+                <a id="modalDownloadCsv" class="btn-ghost" href="/api/import/template/${defaultCat}?format=csv" download>Unduh Template (.csv)</a>
+            </div>
 
-        const log = await res.json();
-        console.log(log.message);
-        if (res.status === 401) { location.replace("/login.html"); return; }
-    }
+            <div class="field">
+                <label for="modalImportFile">Pilih File</label>
+                <input id="modalImportFile" type="file" accept=".xlsx,.xls,.csv">
+            </div>
 
-    popupSection.remove();
-    window.location.href = `./${category}.html`;
-});
-popupSection.querySelector(".btn-ghost").addEventListener("click", () =>
-{
-    popupSection.remove();
-});
+            <div class="alert" id="modalImportErr" role="alert" hidden>
+                <strong class="alert-title">Gagal Impor</strong>
+                <span class="alert-body"></span>
+            </div>
+            <div class="alert alert-success" id="modalImportOk" role="status" hidden></div>
 
-Object.keys(tableHeaders).forEach(key =>
-{
-    const tr = document.createElement("tr");
-    tableHeaders[key].forEach(value =>
-    {
-        const column = document.createElement("th");
-        column.textContent = value;
-        tr.appendChild(column);
+            <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;">
+                <button type="button" class="btn-ghost" id="modalImportCancel">Batal</button>
+                <button type="button" class="btn-primary" id="modalImportSubmit">Unggah &amp; Impor</button>
+            </div>
+        </div>
+    `;
+
+    const sel = overlay.querySelector("#modalImportKategori");
+    const dlXlsx = overlay.querySelector("#modalDownloadXlsx");
+    const dlCsv = overlay.querySelector("#modalDownloadCsv");
+    const fileInput = overlay.querySelector("#modalImportFile");
+    const errBox = overlay.querySelector("#modalImportErr");
+    const okBox = overlay.querySelector("#modalImportOk");
+    const submitBtn = overlay.querySelector("#modalImportSubmit");
+    const cancelBtn = overlay.querySelector("#modalImportCancel");
+
+    sel.value = defaultCat;
+    sel.addEventListener("change", () => {
+        dlXlsx.href = `/api/import/template/${sel.value}`;
+        dlCsv.href = `/api/import/template/${sel.value}?format=csv`;
     });
 
-    popupHeaders[key] = tr;
-});
+    cancelBtn.addEventListener("click", () => overlay.remove());
 
-let validHeaders = "";
-let separator = "";
-Object.keys(csvHeaders).forEach(key =>
-{
-    validHeaders += `${separator}"${key}"`;
-    separator = ", ";
-});
+    submitBtn.addEventListener("click", async () => {
+        errBox.hidden = true;
+        okBox.hidden = true;
 
-
-async function readCSV()
-{
-    try
-    {
-        const [fileHandle] = await window.showOpenFilePicker(pickerOpts);
-        const file = await fileHandle.getFile();
-        // 5 MB = 5 * 1024 * 1024 B = 5242880 B
-        if (file.size > 5242880)
-        {
-            showAlert(listError, new Error("File size exceeds 5 MB"));
-            return false;
+        const file = fileInput.files?.[0];
+        if (!file) {
+            errBox.hidden = false;
+            errBox.querySelector(".alert-body").textContent = "Pilih file .xlsx, .xls, atau .csv terlebih dahulu.";
+            return;
         }
-        const text = await file.text();
+        if (file.size > 10 * 1024 * 1024) {
+            errBox.hidden = false;
+            errBox.querySelector(".alert-body").textContent = "Ukuran file melebihi batas maksimal 10 MB.";
+            return;
+        }
 
-        return text;
-    }
-    catch (err)
-    {
-        if (err.name !== "AbortError") showAlert(listError, err);
-        return false;
-    }
-}
+        const fd = new FormData();
+        fd.append("file", file);
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Memproses...";
 
-function previewImportedData(lines)
-{
-    category = csvHeaders[lines[0]];
-    thead.innerHTML = "";
-    thead.appendChild(popupHeaders[category]);
-    tbody.innerHTML = "";
+        try {
+            const res = await fetch(`/api/import/${sel.value}`, { method: "POST", body: fd });
+            if (res.status === 401) { location.replace("/login.html"); return; }
+            const json = await res.json();
+            if (!res.ok) {
+                errBox.hidden = false;
+                errBox.querySelector(".alert-body").textContent = json.message || "Format Tidak Sesuai";
+                return;
+            }
+            okBox.textContent = json.message || "Data berhasil diimpor";
+            okBox.hidden = false;
+            setTimeout(() => {
+                overlay.remove();
+                location.reload();
+            }, 900);
+        } catch {
+            errBox.hidden = false;
+            errBox.querySelector(".alert-body").textContent = "Tidak dapat terhubung ke server.";
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Unggah & Impor";
+        }
+    });
 
-    let i, j;
-    for (i = 1; i < lines.length; i++)
-    {
-        const row = document.createElement("tr");
-        const line = lines[i].split(",");
-        for (j = 0; j < tableHeaders[category].length; j++)
-        {
-            const cell = document.createElement("td");
-            cell.textContent = line[j];
-            row.appendChild(cell);
-        };
-        tbody.appendChild(row);
-    }
-
-    main.appendChild(popupSection);
-}
-
-export async function identifyCSV()
-{
-    const contents = await readCSV();
-    if (contents)
-    {
-        lines = contents.split("\n").map((line) => line.trim());
-        lines[0] = lines[0].toLowerCase();
-        console.log(lines[0]);
-        if (csvHeaders[lines[0]]) previewImportedData(lines);
-        else showAlert(listError, new Error(`Header CSV tidak valid. Header yang valid: ${validHeaders}`));
-    }
+    document.body.appendChild(overlay);
 }

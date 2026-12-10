@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Import Excel — Le Planning</title>
+        <link rel="stylesheet" href="../css/style.css">
+        <script type="module" src="../js/import-page.js"></script>
+    </head>
+    <body class="dash">
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="brand">
+                    <span class="brand-text">Le Planning</span>
+                </div>
+
+                <nav class="nav">
+                    <a class="nav-link" href="./dashboard-admin.html">Beranda</a>
+                    <a class="nav-link" href="./dosen.html">Dosen</a>
+                    <a class="nav-link" href="./mahasiswa.html">Mahasiswa</a>
+                    <a class="nav-link" href="./matakuliah.html">Mata Kuliah</a>
+                    <a class="nav-link" href="./kelas.html">Kelas</a>
+                    <a class="nav-link" href="./ruangan.html">Ruangan</a>
+                    <a class="nav-link" href="./jadwal.html">Jadwal &amp; Ujian</a>
+                    <a class="nav-link is-active" href="./import.html">Import Excel</a>
+                </nav>
+
+                <div class="btn-group">
+                    <a href="/change-password.html?mode=manual" class="btn-ghost">Ganti Password</a>
+                    <button type="button" class="btn-ghost" id="logout">Keluar</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main">
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title">Import Data Akademik</h1>
+                    <p class="page-sub">Unggah file Excel (.xlsx/.xls) atau CSV sesuai template resmi sistem (maks 10 MB).</p>
+                </div>
+            </div>
+
+            <section class="form-panel">
+                <h2 class="panel-title">Unggah Berkas Impor</h2>
+                <p class="panel-sub" id="templateInfo">Pilih kategori data untuk melihat format kolom dan mengunduh template.</p>
+
+                <div class="alert" id="importError" role="alert" hidden>
+                    <strong class="alert-title">Format Tidak Sesuai</strong>
+                    <span class="alert-body" id="importErrorBody"></span>
+                </div>
+
+                <div class="alert alert-success" id="importSuccess" role="status" hidden></div>
+
+                <form id="importForm" novalidate>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="kategori">Kategori Data</label>
+                            <select id="kategori" class="select-input">
+                                <option value="dosen">Dosen</option>
+                                <option value="mahasiswa">Mahasiswa</option>
+                                <option value="ruangan">Ruangan</option>
+                                <option value="matakuliah">Mata Kuliah</option>
+                                <option value="kelas">Kelas</option>
+                                <option value="jadwal">Jadwal Kuliah</option>
+                                <option value="ujian">Jadwal Ujian</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="fileInput">Berkas (.xlsx / .xls / .csv)</label>
+                            <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" required>
+                        </div>
+                    </div>
+
+                    <div class="callout" id="formatBox">
+                        <strong id="formatTitle">Format Kolom</strong>
+                        <span id="formatDetail">Memuat spesifikasi template...</span>
+                    </div>
+
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button type="submit" class="btn-primary" id="submitBtn">Import Data</button>
+                        <a class="btn-ghost" id="dlXlsx" href="/api/import/template/dosen" download>Unduh Template (.xlsx)</a>
+                        <a class="btn-ghost" id="dlCsv" href="/api/import/template/dosen?format=csv" download>Unduh Template (.csv)</a>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </body>
+</html>
