@@ -3,34 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Presentasi — Le Planning</title>
+    <title>Kelas &amp; Kelompok — Le Planning</title>
     <link rel="stylesheet" href="../css/style.css">
+    <script type="module" src="../js/kelaskelompok-dosen.js"></script>
 </head>
-    <body class = "dash">
+    <body class="dash">
         <header class="topbar">
             <div class="topbar-inner">
                 <div class="brand">
-                    <span class="brand-mark"></span>
                     <span class="brand-text">Le Planning</span>
                 </div>
-                <span class="role-badge">Dosen</span>
 
                 <nav class="nav">
                     <a class="nav-link" href="./dashboard-dosen.html">Beranda</a>
                     <a class="nav-link" href="./jadwal.html">Jadwal</a>
-                    <a class="nav-link is-active" href="./kelaskelompok.html">Kelas & Kelompok</a>
+                    <a class="nav-link is-active" href="./kelaskelompok.html">Kelas &amp; Kelompok</a>
                     <a class="nav-link" href="./presentasi.html">Presentasi</a>
-               
                 </nav>
-                <div class = btn-group>
+                <div class="btn-group">
+                    <button type="button" class="btn-ghost" id="notifikasi">Notifikasi <span class="num" hidden>0</span></button>
                     <a href="/change-password.html?mode=manual" class="btn-ghost" id="gantiPassword">Ganti Password</a>
-                    <button type="button" class="btn-ghost" id="logout">Keluar</button> 
+                    <button type="button" class="btn-ghost" id="logout">Keluar</button>
                 </div>
-                
             </div>
         </header>
         <main class="main">
-            <!-- Judul Halaman -->
             <div class="page-head">
                 <div>
                     <h1 class="page-title">Kelas &amp; Kelompok</h1>
@@ -52,17 +49,15 @@
                     <label for="selectKelas" style="font-size: 13px; font-weight: 600;">Pilih Kelas:</label>
                     <select id="selectKelas" class="select-input" style="width: auto; min-width: 260px;">
                         <option value="">Memuat daftar kelas...</option>
-                        <!-- Data Dummy Kelas -->
-                        <option value="KLS-01" selected>AIF233102 Rekayasa Perangkat Lunak — Kelas A</option>
-                        <option value="KLS-02">AIF233104 Manajemen Informasi &amp; Basis Data — Kelas B</option>
-                        <option value="KLS-03">AIF233108 Pemrograman Berbasis Web — Kelas A</option>
                     </select>
                     <span class="badge-minggu" id="badgeTotalMhs">0 Mahasiswa</span>
                     <span class="badge-periode-range" id="badgeTotalKelompok">0 Kelompok</span>
+                    <span class="badge-periode-range" id="badgeStatusSlot">Slot: -</span>
                 </div>
 
                 <div class="page-actions">
-                    <button type="button" class="btn-primary" id="btnBukaFormKelompok">+ Buat Kelompok</button>
+                    <button type="button" class="btn-ghost" id="btnBukaSlot">Buka Slot Kelompok</button>
+                    <button type="button" class="btn-danger" id="btnTutupSlot">Tutup / Kunci Slot</button>
                 </div>
             </section>
 
@@ -70,149 +65,62 @@
                 <section class="jadwal-calendar-area">
                     <div class="jadwal-grid-card" style="padding: 18px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                            <div>
-                                <h2 class="side-panel-title">Daftar Kelompok</h2>
-                            </div>
+                            <h2 class="side-panel-title">Daftar Kelompok &amp; Anggota</h2>
                         </div>
-
-                        <div id="daftarKelompokContainer" style="display: flex; flex-direction: column; gap: 12px;">
-                            <!--DATA DUMMY-->
-                            <div class="item-card item-card-alt">
-                                <div class="item-card-header">
-                                    <strong class="item-card-title">Kelompok 1 (3 Anggota)</strong>
-                                    <div class="item-card-actions">
-                                        <span class="badge-minggu">Rab 14 Okt 2026 · 10:00 (R.9122)</span>
-                                        <button type="button" class="btn-link-cancel btn-action-danger">Hapus Kelompok</button>
-                                    </div>
-                                </div>
-
-                                <ul style="margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; list-style: none;">
-                                    <li class="item-card" style="padding: 6px 10px;">
-                                        <span class="item-card-sub" style="color: var(--text);"><strong>6182401033</strong> — Ian Mahendra Setiawan</span>
-                                        <button type="button" class="btn-link-cancel btn-action-danger">Hapus</button>
-                                    </li>
-                                    <li class="item-card" style="padding: 6px 10px;">
-                                        <span class="item-card-sub" style="color: var(--text);"><strong>6182401015</strong> — Pearce Nathaniel Nicholas</span>
-                                        <button type="button" class="btn-link-cancel btn-action-danger">Hapus</button>
-                                    </li>
-                                    <li class="item-card" style="padding: 6px 10px;">
-                                        <span class="item-card-sub" style="color: var(--text);"><strong>6182401044</strong> — Vincent Theophilus Hartono</span>
-                                        <button type="button" class="btn-link-cancel btn-action-danger">Hapus</button>
-                                    </li>
-                                </ul>
-
-                                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                                    <select class="select-input" style="flex: 1; min-width: 180px; height: 32px; font-size: 12.5px;" aria-label="Tambah Anggota Kelompok 1">
-                                        <option value="" selected disabled>+ Pilih mahasiswa untuk ditambahkan...</option>
-                                        <option value="6182401031">6182401031 — Sinclair Giselle Icarus Butarbutar</option>
-                                        <option value="6182401051">6182401051 — Kenneth Jonathan Harianto</option>
-                                    </select>
-                                    <button type="button" class="btn-ghost" style="height: 32px; font-size: 12.5px;">Tambah</button>
-                                </div>
-                            </div>
-                            <!-- hapus kalau udah  -->
-                            <!-- Data Dummy Kelompok 2 -->
-                            <div class="item-card item-card-alt">
-                                <div class="item-card-header">
-                                    <strong class="item-card-title">Kelompok 2 (1 Anggota)</strong>
-                                    <div class="item-card-actions">
-                                        <span class="badge-periode-range">Belum Dijadwalkan</span>
-                                        <button type="button" class="btn-link-cancel btn-action-danger">Hapus Kelompok</button>
-                                    </div>
-                                </div>
-
-                                <ul style="margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; list-style: none;">
-                                    <li class="item-card" style="padding: 6px 10px;">
-                                        <span class="item-card-sub" style="color: var(--text);"><strong>6182401099</strong> — Clarissa Wijaya</span>
-                                        <button type="button" class="btn-link-cancel btn-action-danger">Hapus</button>
-                                    </li>
-                                </ul>
-
-                                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                                    <select class="select-input" style="flex: 1; min-width: 180px; height: 32px; font-size: 12.5px;" aria-label="Tambah Anggota Kelompok 2">
-                                        <option value="" selected disabled>+ Pilih mahasiswa untuk ditambahkan...</option>
-                                        <option value="6182401031">6182401031 — Sinclair Giselle Icarus Butarbutar</option>
-                                        <option value="6182401051">6182401051 — Kenneth Jonathan Harianto</option>
-                                    </select>
-                                    <button type="button" class="btn-ghost" style="height: 32px; font-size: 12.5px;">Tambah</button>
-                                </div>
-                            </div>
-                            <!-- hapus kalau udah  -->
-                        </div>
+                        <div id="daftarKelompokContainer" style="display: flex; flex-direction: column; gap: 12px;"></div>
                     </div>
                 </section>
-                <div class="jadwal-side-panel" id="panelKelolaKelompok">
-                    <h2 class="side-panel-title" id="judulFormKelompok">Buat Kelompok Baru</h2>
-                    <form id="formBuatKelompok" class="side-panel-form">
-                        <div class="field">
-                            <label for="inputNamaKelompok">Nama Kelompok</label>
-                            <input type="text" id="inputNamaKelompok" class="select-input" placeholder="Contoh: Kelompok 3" required>
-                        </div>
 
-                        <div class="side-panel-actions" style="margin-top: 6px;">
-                            <button type="submit" class="btn-primary" style="width: 100%;">Simpan Kelompok</button>
+                <aside class="jadwal-side-panel" id="panelKelolaKelompok">
+                    <h2 class="side-panel-title">Bagi Kelompok Otomatis</h2>
+                    <form id="formGenerateKelompok" class="side-panel-form">
+                        <div class="field">
+                            <label for="inputJumlahKelompok">Jumlah Kelompok</label>
+                            <input type="number" id="inputJumlahKelompok" class="select-input" min="1" max="50" value="4" required>
                         </div>
+                        <label style="display:flex; align-items:center; gap:6px; font-size:12px; margin-bottom:8px;">
+                            <input type="checkbox" id="chkReplaceKelompok"> Buat ulang jika sudah ada (selama belum dijadwalkan)
+                        </label>
+                        <button type="submit" class="btn-primary" style="width: 100%;">Buat Slot Kelompok Merata</button>
                     </form>
+
+                    <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--card-border);">
+                        <h2 class="side-panel-title">Tambah Kelompok Satuan</h2>
+                        <form id="formBuatKelompok" class="side-panel-form" style="margin-top: 8px;">
+                            <div class="field">
+                                <label for="inputNamaKelompok">Nama Kelompok</label>
+                                <input type="text" id="inputNamaKelompok" class="select-input" placeholder="Contoh: Kelompok 1" required>
+                            </div>
+                            <div class="field">
+                                <label for="inputKuotaKelompok">Kuota Anggota</label>
+                                <input type="number" id="inputKuotaKelompok" class="select-input" min="1" value="5" required>
+                            </div>
+                            <button type="submit" class="btn-ghost" style="width: 100%;">+ Tambah Kelompok</button>
+                        </form>
+                    </div>
+
+                    <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--card-border);" id="panelTutupSlot" hidden>
+                        <h2 class="side-panel-title">Tutup Slot Kelompok</h2>
+                        <div style="display:flex; flex-direction:column; gap:8px;">
+                            <button type="button" class="btn-danger" id="btnTutupSekarang">Tutup Sekarang</button>
+                            <div class="field" style="margin:0;">
+                                <label for="inputDeadlineSlot">Set Waktu Penutupan</label>
+                                <input type="datetime-local" id="inputDeadlineSlot" class="select-input">
+                            </div>
+                            <button type="button" class="btn-primary" id="btnSetDeadline">Simpan Batas Waktu</button>
+                        </div>
+                    </div>
 
                     <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--card-border);">
                         <p class="side-panel-sub" style="margin-bottom: 10px; font-weight: 600; color: var(--text);">
                             Mahasiswa di Kelas Ini
                         </p>
                         <div id="listMahasiswaKelas" style="display: flex; flex-direction: column; gap: 8px;">
-                            <!-- Data Dummy Daftar Mahasiswa -->
-                            <div class="item-card" style="padding: 8px 10px;">
-                                <div class="item-card-info" style="gap: 1px;">
-                                    <strong class="item-card-title" style="font-size: 12.5px;">Ian Mahendra Setiawan</strong>
-                                    <span class="item-card-meta">6182401033</span>
-                                </div>
-                                <span style="color: #067647; font-weight: 600; font-size: 11.5px;">Kelompok 1</span>
-                            </div>
-
-                            <div class="item-card" style="padding: 8px 10px;">
-                                <div class="item-card-info" style="gap: 1px;">
-                                    <strong class="item-card-title" style="font-size: 12.5px;">Pearce Nathaniel Nicholas</strong>
-                                    <span class="item-card-meta">6182401015</span>
-                                </div>
-                                <span style="color: #067647; font-weight: 600; font-size: 11.5px;">Kelompok 1</span>
-                            </div>
-
-                            <div class="item-card" style="padding: 8px 10px;">
-                                <div class="item-card-info" style="gap: 1px;">
-                                    <strong class="item-card-title" style="font-size: 12.5px;">Vincent Theophilus Hartono</strong>
-                                    <span class="item-card-meta">6182401044</span>
-                                </div>
-                                <span style="color: #067647; font-weight: 600; font-size: 11.5px;">Kelompok 1</span>
-                            </div>
-
-                            <div class="item-card" style="padding: 8px 10px;">
-                                <div class="item-card-info" style="gap: 1px;">
-                                    <strong class="item-card-title" style="font-size: 12.5px;">Clarissa Wijaya</strong>
-                                    <span class="item-card-meta">6182401099</span>
-                                </div>
-                                <span style="color: #067647; font-weight: 600; font-size: 11.5px;">Kelompok 2</span>
-                            </div>
-
-                            <div class="item-card" style="padding: 8px 10px;">
-                                <div class="item-card-info" style="gap: 1px;">
-                                    <strong class="item-card-title" style="font-size: 12.5px;">Sinclair Giselle Icarus Butarbutar</strong>
-                                    <span class="item-card-meta">6182401031</span>
-                                </div>
-                                <span style="color: #B45309; font-weight: 600; font-size: 11.5px;">Belum</span>
-                            </div>
-
-                            <div class="item-card" style="padding: 8px 10px;">
-                                <div class="item-card-info" style="gap: 1px;">
-                                    <strong class="item-card-title" style="font-size: 12.5px;">Kenneth Jonathan Harianto</strong>
-                                    <span class="item-card-meta">6182401051</span>
-                                </div>
-                                <span style="color: #B45309; font-weight: 600; font-size: 11.5px;">Belum</span>
-                            </div>
-                            <!-- hapus kalau udah  -->
+                            <span style="font-size: 12px; color: var(--muted);">Memuat daftar mahasiswa...</span>
                         </div>
                     </div>
-                </div>
+                </aside>
             </div>
         </main>
-
     </body>
 </html>
