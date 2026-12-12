@@ -16,7 +16,7 @@ const mockDb = vi.hoisted(() => ({
         findMany: vi.fn(),
         create: vi.fn(),
         update: vi.fn(),
-        deleteMany: vi.fn()
+        delete: vi.fn()
     },
     dosen: {
         findUnique: vi.fn()
@@ -301,16 +301,18 @@ describe("delete /", () => {
 
     it("mendelete user dengan id-id tertentu", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
-        mockDb.user.deleteMany.mockResolvedValue({count: 2});
+        mockDb.user.delete.mockResolvedValue({});
 
         const res = await request(app)
             .delete("/")
             .set("Cookie", `token=${token}`)
             .send({ids: [1, 2]});
 
-        
+        expect(res.status).toBe(200);
         expect(res.body).toEqual({
             status: "success",
+            dihapus: [1, 2],
+            gagalHapus: [],
             jumlah: 2
         });
     });

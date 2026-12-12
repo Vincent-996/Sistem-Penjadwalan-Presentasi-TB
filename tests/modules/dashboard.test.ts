@@ -43,10 +43,10 @@ describe("get /", () => {
         });
 
         const res = await request(app)
-            .get("/")
+            .get("/admin")
             .set("Cookie", `token=${token}`);
         
-        // expect(res.status).toBe(200);
+        expect(res.status).toBe(200);
         expect(res.body).toEqual({
             status: "success",
             data: {

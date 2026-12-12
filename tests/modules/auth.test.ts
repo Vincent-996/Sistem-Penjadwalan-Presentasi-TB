@@ -3,11 +3,12 @@ import request from "supertest";
 import { describe, it, vi, expect, beforeEach } from "vitest";
 import { authRouter } from "../../src/modules/auth/auth.js";
 import jwt from "jsonwebtoken";
+import { randomUUID } from "node:crypto";
 import cookieParser from "cookie-parser";
 
 const secret = "test-jwt-secret";
 function makeToken(payload: Record<string, unknown>) {
-    return jwt.sign(payload, secret, { expiresIn: "1h" });
+    return jwt.sign(payload, secret, { expiresIn: "1h", jwtid: randomUUID() });
 }
 
 const mockDb = vi.hoisted(() => ({
@@ -110,7 +111,11 @@ describe("post /login", () => {
 });
 
 describe("post /logout", () => {
-    it("logout", async () => {
+    beforeEach(() => {
+        process.env.JWT_SECRET = secret;
+    });
+
+    it("logout membatalkan token agar tidak bisa dipakai lagi (NFR-17)", async () => {
         const token = makeToken({ id_user: 1, role: "MAHASISWA"});
 
         const res = await request(app)
@@ -118,6 +123,11 @@ describe("post /logout", () => {
             .set("Cookie", `token=${token}`);
         
         expect(res.status).toBe(200);
+
+        const resAfter = await request(app)
+            .get("/me")
+            .set("Cookie", `token=${token}`);
+        expect(resAfter.status).toBe(401);
     });
 });
 
