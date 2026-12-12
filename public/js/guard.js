@@ -12,6 +12,12 @@ export async function ambilUser(role) {
         throw new Error("pw"); 
     }
 
+    if (user.role === "MAHASISWA" && user.mahasiswa && !user.mahasiswa.sudah_pilih_kelas
+        && !location.pathname.endsWith("pilih-kelas.html")) {
+        location.replace("/Mahasiswa/pilih-kelas.html");
+        throw new Error("kelas");
+    }
+
     if (role && user.role !== role) { 
         location.replace("/"); throw new Error("role"); 
     }

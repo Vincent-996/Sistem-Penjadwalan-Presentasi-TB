@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Jadwal, Ujian &amp; Kalender — Le Planning</title>
+        <link rel="stylesheet" href="../css/style.css">
+        <script type="module" src="../js/jadwal-admin.js"></script>
+    </head>
+    <body class="dash">
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="brand">
+                    <span class="brand-text">Le Planning</span>
+                </div>
+
+                <nav class="nav">
+                    <a class="nav-link" href="./dashboard-admin.html">Beranda</a>
+                    <a class="nav-link" href="./dosen.html">Dosen</a>
+                    <a class="nav-link" href="./mahasiswa.html">Mahasiswa</a>
+                    <a class="nav-link" href="./matakuliah.html">Mata Kuliah</a>
+                    <a class="nav-link" href="./kelas.html">Kelas</a>
+                    <a class="nav-link" href="./ruangan.html">Ruangan</a>
+                    <a class="nav-link is-active" href="./jadwal.html">Jadwal &amp; Ujian</a>
+                    <a class="nav-link" href="./import.html">Import Excel</a>
+                </nav>
+
+                <div class="btn-group">
+                    <a href="/change-password.html?mode=manual" class="btn-ghost">Ganti Password</a>
+                    <button type="button" class="btn-ghost" id="logout">Keluar</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main">
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title">Jadwal Kuliah, Ujian &amp; Kalender Akademik</h1>
+                </div>
+            </div>
+
+            <div class="alert" id="globalError" role="alert" hidden>
+                <strong class="alert-title">Gagal</strong>
+                <span class="alert-body"></span>
+            </div>
+            <div class="alert alert-success" id="globalSuccess" role="status" hidden></div>
+
+
+            <section class="form-panel">
+                <h2 class="panel-title">Periode Akademik Aktif (Rentang UTS - UAS)</h2>
+                <form id="formPeriode" novalidate>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="tahunAjaran">Tahun Ajaran</label>
+                            <input id="tahunAjaran" placeholder="2026/2027" maxlength="9">
+                        </div>
+                        <div class="field">
+                            <label for="semesterSelect">Semester</label>
+                            <select id="semesterSelect" class="select-input">
+                                <option value="GANJIL">GANJIL</option>
+                                <option value="GENAP">GENAP</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="tglMulaiUts">Tanggal Mulai UTS</label>
+                            <input id="tglMulaiUts" type="date">
+                        </div>
+                        <div class="field">
+                            <label for="tglSelesaiUas">Tanggal Selesai UAS</label>
+                            <input id="tglSelesaiUas" type="date">
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button type="submit" class="btn-primary" id="btnSimpanPeriode">Simpan Perubahan Periode</button>
+                        <button type="button" class="btn-ghost" id="btnBuatPeriodeBaru">Buat Periode Baru</button>
+                    </div>
+                </form>
+            </section>
+
+
+            <section class="table-wrap">
+                <div style="padding: 16px 20px; border-bottom: 1px solid var(--card-border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                    <h2 class="panel-title">Daftar Jadwal Kuliah</h2>
+                </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Mata Kuliah &amp; Kelas</th>
+                            <th>Hari</th>
+                            <th>Jam</th>
+                            <th>Ruangan</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyJadwal"></tbody>
+                </table>
+                <p class="table-empty" id="emptyJadwal" hidden>Belum ada jadwal kuliah.</p>
+            </section>
+
+            <section class="form-panel">
+                <h2 class="panel-title">Tambah Jadwal Kuliah</h2>
+                <form id="formJadwal" novalidate>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="jadwalKelas">Kelas</label>
+                            <select id="jadwalKelas" class="select-input"></select>
+                        </div>
+                        <div class="field">
+                            <label for="jadwalHari">Hari</label>
+                            <select id="jadwalHari" class="select-input">
+                                <option value="SENIN">SENIN</option>
+                                <option value="SELASA">SELASA</option>
+                                <option value="RABU">RABU</option>
+                                <option value="KAMIS">KAMIS</option>
+                                <option value="JUMAT">JUMAT</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="jadwalMulai">Jam Mulai</label>
+                            <input id="jadwalMulai" type="time" min="07:00" max="20:00">
+                        </div>
+                        <div class="field">
+                            <label for="jadwalSelesai">Jam Selesai</label>
+                            <input id="jadwalSelesai" type="time" min="07:00" max="20:00">
+                        </div>
+                        <div class="field">
+                            <label for="jadwalRuangan">Ruangan</label>
+                            <select id="jadwalRuangan" class="select-input"></select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Tambah Jadwal Kuliah</button>
+                </form>
+            </section>
+
+            
+            <section class="table-wrap">
+                <div style="padding: 16px 20px; border-bottom: 1px solid var(--card-border);">
+                    <h2 class="panel-title">Daftar Jadwal Ujian (UTS / UAS)</h2>
+                </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Mata Kuliah</th>
+                            <th>Jenis</th>
+                            <th>Tanggal</th>
+                            <th>Jam</th>
+                            <th>Ruangan</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyUjian"></tbody>
+                </table>
+                <p class="table-empty" id="emptyUjian" hidden>Belum ada jadwal ujian.</p>
+            </section>
+
+            <section class="form-panel">
+                <h2 class="panel-title">Tambah Jadwal Ujian</h2>
+                <form id="formUjian" novalidate>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="ujianMk">Mata Kuliah</label>
+                            <select id="ujianMk" class="select-input"></select>
+                        </div>
+                        <div class="field">
+                            <label for="ujianJenis">Jenis</label>
+                            <select id="ujianJenis" class="select-input">
+                                <option value="UTS">UTS</option>
+                                <option value="UAS">UAS</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="ujianTanggal">Tanggal</label>
+                            <input id="ujianTanggal" type="date">
+                        </div>
+                        <div class="field">
+                            <label for="ujianMulai">Jam Mulai</label>
+                            <input id="ujianMulai" type="time" min="07:00" max="20:00">
+                        </div>
+                        <div class="field">
+                            <label for="ujianSelesai">Jam Selesai</label>
+                            <input id="ujianSelesai" type="time" min="07:00" max="20:00">
+                        </div>
+                        <div class="field">
+                            <label for="ujianRuangan">Ruangan</label>
+                            <select id="ujianRuangan" class="select-input"></select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Tambah Jadwal Ujian</button>
+                </form>
+            </section>
+
+            
+            <section class="table-wrap">
+                <div style="padding: 16px 20px; border-bottom: 1px solid var(--card-border);">
+                    <h2 class="panel-title">Daftar Hari Libur Nasional (Tanggal Merah)</h2>
+                </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Keterangan</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyLibur"></tbody>
+                </table>
+                <p class="table-empty" id="emptyLibur" hidden>Belum ada tanggal libur.</p>
+            </section>
+
+            <section class="form-panel">
+                <h2 class="panel-title">Tambah Hari Libur</h2>
+                <form id="formLibur" novalidate>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="liburTanggal">Tanggal</label>
+                            <input id="liburTanggal" type="date">
+                        </div>
+                        <div class="field">
+                            <label for="liburKet">Keterangan</label>
+                            <input id="liburKet" maxlength="100" placeholder="Contoh: Hari Raya Natal">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Tambah Hari Libur</button>
+                </form>
+            </section>
+        </main>
+    </body>
+</html>

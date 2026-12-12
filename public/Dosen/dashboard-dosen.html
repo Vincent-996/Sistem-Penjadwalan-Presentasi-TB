@@ -3,42 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Presentasi — Le Planning</title>
+    <title>Dasbor Dosen — Le Planning</title>
     <link rel="stylesheet" href="../css/style.css">
+    <script type="module" src="../js/dashboard-dosen.js"></script>
 </head>
-    <body class = dash>
+    <body class="dash">
         <header class="topbar">
             <div class="topbar-inner">
                 <div class="brand">
-                    <span class="brand-mark"></span>
                     <span class="brand-text">Le Planning</span>
                 </div>
-                <span class="role-badge">Dosen</span>
 
                 <nav class="nav">
                     <a class="nav-link is-active" href="./dashboard-dosen.html">Beranda</a>
                     <a class="nav-link" href="./jadwal.html">Jadwal</a>
-                    <a class="nav-link" href="./kelaskelompok.html">Kelas & Kelompok</a>
+                    <a class="nav-link" href="./kelaskelompok.html">Kelas &amp; Kelompok</a>
                     <a class="nav-link" href="./presentasi.html">Presentasi</a>
-               
                 </nav>
-                <div class = btn-group>
+                <div class="btn-group">
+                    <button type="button" class="btn-ghost" id="notifikasi">Notifikasi <span class="num" hidden>0</span></button>
                     <a href="/change-password.html?mode=manual" class="btn-ghost" id="gantiPassword">Ganti Password</a>
-                    <button type="button" class="btn-ghost" id="logout">Keluar</button> 
+                    <button type="button" class="btn-ghost" id="logout">Keluar</button>
                 </div>
-                
             </div>
         </header>
         <main class="main">
             <div class="page-head">
                 <div>
                     <h1 class="page-title">Dashboard Dosen</h1>
-        
                 </div>
 
                 <div class="page-actions">
-                    <a class="btn-ghost" href="./import.html">Jadwal Saya</a>
-                    <a class="btn-primary" href="./mahasiswa.html">Jadwalkan Presentasi</a>
+                    <a class="btn-ghost" href="./jadwal.html">Jadwal Saya</a>
+                    <a class="btn-primary" href="./presentasi.html">Jadwalkan Presentasi</a>
                 </div>
             </div>
 
@@ -61,36 +58,21 @@
             <div class="dosen-grid">
                 <div class="dosen-box">
                     <h3>Kelas Yang Diajar</h3>
-                    <div class="kelas-container">
-                        <div class="identifikasi-kelas">RPL</div>
-                        <div class="abjad-kelas">A</div>
-                    </div>
+                    <div id="listKelasDiajar"></div>
                 </div>
                 <div class="dosen-box">
-                    <h3>Jadwal Mengajar Minggu ini</h3>
-                    <div class="kelas-container">
-                        <div class="waktu-mengajar">
-                            <span class="tanggal-mengajar">hari ini</span>
-                            <span class="jam-mengajar">saat ini </span>
-                        </div>
-                        <div class="ruang-kelas">disini</div>
-                    </div>
+                    <h3>Jadwal Mengajar</h3>
+                    <div id="listJadwalMengajar"></div>
                 </div>
             </div>
             <div class="dosen-box">
                 <h3>Presentasi Mendatang</h3>
-                <p class="dosen-sub">Jadwal presentasi kelompok yang akan datang</p>
-                <div id="listPresentasiMendatang"></div>
+                <div id="listPresentasiMendatang" class="item-card-list"></div>
             </div>
             <div class="dosen-box">
                 <h3>Riwayat Jadwal Presentasi</h3>
-                <p class="dosen-sub">Presentasi kelompok yang telah selesai dilaksanakan</p>
-                <div id="listRiwayatPresentasi"></div>
+                <div id="listRiwayatPresentasi" class="item-card-list"></div>
             </div>
-        
-            
         </main>
-    
-        
     </body>
 </html>

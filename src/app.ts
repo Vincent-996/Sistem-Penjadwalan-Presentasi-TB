@@ -8,6 +8,14 @@ import { mkRouter } from "./modules/matakuliah/matakuliah.js";
 import { userRouter } from "./modules/user/user.js";
 import { dashboardRouter } from "./modules/dashboard/dashboard.js";
 import { ruanganRouter } from "./modules/ruangan/ruangan.js";
+import { passwordGate } from "./modules/auth/middleware.js";
+import { kelasRouter } from "./modules/kelas/kelas.js";
+import { jadwalRouter } from "./modules/jadwal/jadwal.js";
+import { kelompokRouter } from "./modules/kelompok/kelompok.js";
+import { presentasiRouter } from "./modules/presentasi/presentasi.js";
+import { notifikasiRouter } from "./modules/notifikasi/notifikasi.js";
+import { akademikRouter } from "./modules/akademik/akademik.js";
+import { importRouter } from "./modules/import/import.js";
 
 export const app = express();
 
@@ -16,11 +24,19 @@ app.use(express.static("public"));
 app.use(cookieParser());
 
 // Use semua router komponen modul
+app.use("/api", passwordGate); // tutup semua akses kecuali pengecualian general untuk pengecekan password sudah diubah/belum
 app.use("/api/auth", authRouter);
 app.use("/api/matakuliah", mkRouter);
 app.use("/api/user", userRouter);
 app.use("/api/dashboard", dashboardRouter);
 app.use("/api/ruangan", ruanganRouter);
+app.use("/api/kelas", kelasRouter);
+app.use("/api/jadwal", jadwalRouter);
+app.use("/api/kelompok", kelompokRouter);
+app.use("/api/presentasi", presentasiRouter);
+app.use("/api/notifikasi", notifikasiRouter);
+app.use("/api/akademik", akademikRouter);
+app.use("/api/import", importRouter);
 
 // Semua Routing
 app.get("/health", (_req, res) => {

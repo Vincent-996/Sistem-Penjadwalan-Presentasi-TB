@@ -11,21 +11,24 @@
         <header class="topbar">
             <div class="topbar-inner">
                 <div class="brand">
-                    <span class="brand-mark"></span>
                     <span class="brand-text">Le Planning</span>
                 </div>
-                <span class="role-badge">Admin</span>
             
                 <nav class="nav">
                     <a class="nav-link" href="./dashboard-admin.html">Beranda</a>
                     <a class="nav-link" href="./dosen.html">Dosen</a>
                     <a class="nav-link is-active" href="./mahasiswa.html">Mahasiswa</a>
                     <a class="nav-link" href="./matakuliah.html">Mata Kuliah</a>
+                    <a class="nav-link" href="./kelas.html">Kelas</a>
                     <a class="nav-link" href="./ruangan.html">Ruangan</a>
-                    <span class="nav-link" title="Belum tersedia">Import Excel</span>
+                    <a class="nav-link" href="./jadwal.html">Jadwal &amp; Ujian</a>
+                    <a class="nav-link" href="./import.html">Import Excel</a>
                 </nav>
-            
-                <button type="button" class="btn-ghost" id="logout">Keluar</button>
+
+                <div class="btn-group">
+                    <a href="/change-password.html?mode=manual" class="btn-ghost">Ganti Password</a>
+                    <button type="button" class="btn-ghost" id="logout">Keluar</button>
+                </div>
             </div>
         </header>
 
@@ -56,6 +59,7 @@
                             <th>Email</th>
                             <th>Kelas diikuti</th>
                             <th>Status</th>
+                            <th>Aksi</th>
                         </tr>
                     </thead>
                     <tbody id="tbody"></tbody>

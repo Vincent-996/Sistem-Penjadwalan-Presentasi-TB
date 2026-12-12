@@ -3,34 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Presentasi — Le Planning</title>
+    <title>Kelas &amp; Kelompok — Le Planning</title>
     <link rel="stylesheet" href="../css/style.css">
+    <script type="module" src="../js/kelaskelompok-dosen.js"></script>
 </head>
-    <body class = "dash">
+    <body class="dash">
         <header class="topbar">
             <div class="topbar-inner">
                 <div class="brand">
-                    <span class="brand-mark"></span>
                     <span class="brand-text">Le Planning</span>
                 </div>
-                <span class="role-badge">Dosen</span>
 
                 <nav class="nav">
                     <a class="nav-link" href="./dashboard-dosen.html">Beranda</a>
                     <a class="nav-link" href="./jadwal.html">Jadwal</a>
-                    <a class="nav-link is-active" href="./kelaskelompok.html">Kelas & Kelompok</a>
+                    <a class="nav-link is-active" href="./kelaskelompok.html">Kelas &amp; Kelompok</a>
                     <a class="nav-link" href="./presentasi.html">Presentasi</a>
-               
                 </nav>
-                <div class = btn-group>
+                <div class="btn-group">
+                    <button type="button" class="btn-ghost" id="notifikasi">Notifikasi <span class="num" hidden>0</span></button>
                     <a href="/change-password.html?mode=manual" class="btn-ghost" id="gantiPassword">Ganti Password</a>
-                    <button type="button" class="btn-ghost" id="logout">Keluar</button> 
+                    <button type="button" class="btn-ghost" id="logout">Keluar</button>
                 </div>
-                
             </div>
         </header>
         <main class="main">
-            <!-- Judul Halaman -->
             <div class="page-head">
                 <div>
                     <h1 class="page-title">Kelas &amp; Kelompok</h1>
@@ -55,10 +52,12 @@
                     </select>
                     <span class="badge-minggu" id="badgeTotalMhs">0 Mahasiswa</span>
                     <span class="badge-periode-range" id="badgeTotalKelompok">0 Kelompok</span>
+                    <span class="badge-periode-range" id="badgeStatusSlot">Slot: -</span>
                 </div>
 
                 <div class="page-actions">
-                    <button type="button" class="btn-primary" id="btnBukaFormKelompok">+ Buat Kelompok</button>
+                    <button type="button" class="btn-ghost" id="btnBukaSlot">Buka Slot Kelompok</button>
+                    <button type="button" class="btn-danger" id="btnTutupSlot">Tutup / Kunci Slot</button>
                 </div>
             </section>
 
@@ -66,27 +65,51 @@
                 <section class="jadwal-calendar-area">
                     <div class="jadwal-grid-card" style="padding: 18px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                            <div>
-                                <h2 class="side-panel-title">Daftar Kelompok</h2>
-                            </div>
+                            <h2 class="side-panel-title">Daftar Kelompok &amp; Anggota</h2>
                         </div>
-
-                        <div id="daftarKelompokContainer" style="display: flex; flex-direction: column; gap: 12px;">
-                        </div>
+                        <div id="daftarKelompokContainer" style="display: flex; flex-direction: column; gap: 12px;"></div>
                     </div>
                 </section>
-                <div class="jadwal-side-panel" id="panelKelolaKelompok">
-                    <h2 class="side-panel-title" id="judulFormKelompok">Buat Kelompok Baru</h2>
-                    <form id="formBuatKelompok" class="side-panel-form">
-                        <div class="field">
-                            <label>Nama Kelompok</label>
-                            <input type="text" id="inputNamaKelompok" class="select-input" placeholder="Contoh: Kelompok 1" required>
-                        </div>
 
-                        <div class="side-panel-actions" style="margin-top: 6px;">
-                            <button type="submit" class="btn-primary" style="width: 100%;">Simpan Kelompok</button>
+                <aside class="jadwal-side-panel" id="panelKelolaKelompok">
+                    <h2 class="side-panel-title">Bagi Kelompok Otomatis</h2>
+                    <form id="formGenerateKelompok" class="side-panel-form">
+                        <div class="field">
+                            <label for="inputJumlahKelompok">Jumlah Kelompok</label>
+                            <input type="number" id="inputJumlahKelompok" class="select-input" min="1" max="50" value="4" required>
                         </div>
+                        <label style="display:flex; align-items:center; gap:6px; font-size:12px; margin-bottom:8px;">
+                            <input type="checkbox" id="chkReplaceKelompok"> Buat ulang jika sudah ada (selama belum dijadwalkan)
+                        </label>
+                        <button type="submit" class="btn-primary" style="width: 100%;">Buat Slot Kelompok Merata</button>
                     </form>
+
+                    <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--card-border);">
+                        <h2 class="side-panel-title">Tambah Kelompok Satuan</h2>
+                        <form id="formBuatKelompok" class="side-panel-form" style="margin-top: 8px;">
+                            <div class="field">
+                                <label for="inputNamaKelompok">Nama Kelompok</label>
+                                <input type="text" id="inputNamaKelompok" class="select-input" placeholder="Contoh: Kelompok 1" required>
+                            </div>
+                            <div class="field">
+                                <label for="inputKuotaKelompok">Kuota Anggota</label>
+                                <input type="number" id="inputKuotaKelompok" class="select-input" min="1" value="5" required>
+                            </div>
+                            <button type="submit" class="btn-ghost" style="width: 100%;">+ Tambah Kelompok</button>
+                        </form>
+                    </div>
+
+                    <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--card-border);" id="panelTutupSlot" hidden>
+                        <h2 class="side-panel-title">Tutup Slot Kelompok</h2>
+                        <div style="display:flex; flex-direction:column; gap:8px;">
+                            <button type="button" class="btn-danger" id="btnTutupSekarang">Tutup Sekarang</button>
+                            <div class="field" style="margin:0;">
+                                <label for="inputDeadlineSlot">Set Waktu Penutupan</label>
+                                <input type="datetime-local" id="inputDeadlineSlot" class="select-input">
+                            </div>
+                            <button type="button" class="btn-primary" id="btnSetDeadline">Simpan Batas Waktu</button>
+                        </div>
+                    </div>
 
                     <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--card-border);">
                         <p class="side-panel-sub" style="margin-bottom: 10px; font-weight: 600; color: var(--text);">
@@ -96,9 +119,8 @@
                             <span style="font-size: 12px; color: var(--muted);">Memuat daftar mahasiswa...</span>
                         </div>
                     </div>
-                </div>
+                </aside>
             </div>
         </main>
-
     </body>
 </html>

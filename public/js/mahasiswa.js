@@ -82,13 +82,31 @@ function render() {
         checkbox.setAttribute("aria-label", `Pilih ${user.nama}`);
         checkCell.append(checkbox);
 
+        const aksiCell = document.createElement("td");
+        aksiCell.className = "table-actions";
+        const unlockBtn = document.createElement("button");
+        unlockBtn.type = "button";
+        unlockBtn.className = "btn-ghost";
+        unlockBtn.textContent = "Buka Kunci Kelas";
+        unlockBtn.addEventListener("click", async () => {
+            if (!confirm(`Buka kunci pilihan kelas untuk ${user.nama}?`)) return;
+            const r = await fetch(`/api/user/${user.id_user}/reset-kelas`, { method: "PATCH" });
+            const j = await r.json();
+            if (!r.ok) return showAlert(listError, j.message || "Gagal membuka kunci kelas.");
+            formSukses.textContent = `Kunci pilihan kelas untuk ${user.nama} berhasil dibuka.`;
+            formSukses.hidden = false;
+            await load();
+        });
+        aksiCell.append(unlockBtn);
+
         row.append(
             checkCell,
             createCell(user.nama),
             createCell(user.mahasiswa ? user.mahasiswa.NPM : "-"),
             createCell(user.email),
             createCell(classLabel(user.mahasiswa)),
-            createCell(user.perlu_ganti_password ? "Password sementara" : "Aktif")
+            createCell(user.perlu_ganti_password ? "Password sementara" : "Aktif"),
+            aksiCell
         );
         tbody.append(row);
     }
