@@ -6,24 +6,22 @@
         <title>Dasbor Mahasiswa — Le Planning</title>
         <link rel="stylesheet" href="../css/style.css">
         <script type="module" src="../js/dashboard-mahasiswa.js"></script>
-        <script type="module" src="../js/notif.js"></script>
     </head>
     <body class="dash">
         <header class="topbar">
             <div class="topbar-inner">
                 <div class="brand">
-                    <span class="brand-mark"></span>
                     <span class="brand-text">Le Planning</span>
                 </div>
-                <span class="role-badge">Mahasiswa</span>
 
                 <nav class="nav">
-                    <a class="nav-link" href="./dashboard-mahasiswa.html">Dasbor</a>
+                    <a class="nav-link is-active" href="./dashboard-mahasiswa.html">Dasbor</a>
                     <a class="nav-link" href="./jadwal.html">Jadwal</a>
-                    <a class="nav-link" href="./kelompok.html">Kelas & Kelompok</a>
+                    <a class="nav-link" href="./kelompok.html">Kelas &amp; Kelompok</a>
                 </nav>
-                <div class = "btn-group">
-                    <button type="button" class="btn-ghost" id="notifikasi">Notifikasi <span class="num">3</span></button>
+                <div class="btn-group">
+                    <button type="button" class="btn-ghost" id="notifikasi">Notifikasi <span class="num" hidden>0</span></button>
+                    <a href="/change-password.html?mode=manual" class="btn-ghost">Ganti Password</a>
                     <button type="button" class="btn-ghost" id="logout">Keluar</button>
                 </div>
                 
@@ -34,7 +32,11 @@
             <div class="page-head">
                 <div>
                     <h1 class="page-title">Dashboard Mahasiswa</h1>
-                    <p class="page-sub">Ganjil 2026/2027</p>
+                    <p class="page-sub" id="subPeriode">Memuat periode...</p>
+                </div>
+                <div class="page-actions">
+                    <a class="btn-ghost" href="./jadwal.html">Lihat Timeline Jadwal</a>
+                    <a class="btn-primary" href="./kelompok.html">Pilih Kelompok</a>
                 </div>
             </div>
 
