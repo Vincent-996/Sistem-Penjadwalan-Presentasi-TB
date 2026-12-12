@@ -11,18 +11,17 @@
         <header class="topbar">
             <div class="topbar-inner">
                 <div class="brand">
-                    <span class="brand-mark"></span>
                     <span class="brand-text">Le Planning</span>
                 </div>
-                <span class="role-badge">Mahasiswa</span>
 
                 <nav class="nav">
-                    <a class="nav-link" href="./dashboard-mahasiswa.html">Dasbor</a>
+                    <a class="nav-link is-active" href="./dashboard-mahasiswa.html">Dasbor</a>
                     <a class="nav-link" href="./jadwal.html">Jadwal</a>
-                    <a class="nav-link" href="./kelompok.html">Kelas & Kelompok</a>
+                    <a class="nav-link" href="./kelompok.html">Kelas &amp; Kelompok</a>
                 </nav>
-                <div class = "btn-group">
-                    <button type="button" class="btn-ghost" id="notifikasi">Notifikasi <span class="num">3</span></button>
+                <div class="btn-group">
+                    <button type="button" class="btn-ghost" id="notifikasi">Notifikasi <span class="num" hidden>0</span></button>
+                    <a href="/change-password.html?mode=manual" class="btn-ghost">Ganti Password</a>
                     <button type="button" class="btn-ghost" id="logout">Keluar</button>
                 </div>
                 
@@ -33,7 +32,11 @@
             <div class="page-head">
                 <div>
                     <h1 class="page-title">Dashboard Mahasiswa</h1>
-                    <p class="page-sub">Ganjil 2026/2027</p>
+                    <p class="page-sub" id="subPeriode">Memuat periode...</p>
+                </div>
+                <div class="page-actions">
+                    <a class="btn-ghost" href="./jadwal.html">Lihat Timeline Jadwal</a>
+                    <a class="btn-primary" href="./kelompok.html">Pilih Kelompok</a>
                 </div>
             </div>
 
@@ -58,37 +61,12 @@
                     <div class="kelas_diikuti">
                         <h2>Kelas yang Diikuti</h2>
                         <div class="daftar_kelas">
-                            <!-- <div class="class_card">
-                                <div class="class_name">AIF233102 Rekayasa Perangkat Lunak - Kelas A</div>
-                                <div class="class_code">A</div>
-                            </div>
-                            <div class="class_card">
-                                <div class="class_name">AIF233102 Rekayasa Perangkat Lunak - Kelas B</div>
-                                <div class="class_code">B</div>
-                            </div> -->
+
                         </div>
                     </div>
                     <div class="pengingat_presentasi">
                         <h2>Pengingat Presentasi</h2>
                         <div class="daftar_presentasi">
-                            <!-- <div class="presentation_card">
-                                <div class="top">
-                                    <div class="presentation_date">Senin, 12 Juni 2023</div>
-                                    <div class="presentation_time">09:00 - 10:00</div>
-                                    <div class="presentation_room">Ruang 101</div>
-                                </div>
-                                <div class="matkul">AIF233102 Rekayasa Perangkat Lunak - Kelas A</div>
-                                <div class="presentation_group">Kelompok 1</div>
-                            </div>
-                            <div class="presentation_card">
-                                <div class="top">
-                                    <div class="presentation_date">Senin, 12 Juni 2023</div>
-                                    <div class="presentation_time">09:00 - 10:00</div>
-                                    <div class="presentation_room">Ruang 101</div>
-                                </div>
-                                <div class="matkul">AIF233102 Rekayasa Perangkat Lunak - Kelas A</div>
-                                <div class="presentation_group">Kelompok 1</div>
-                            </div> -->
                         </div>
                     </div>
                 </div>
@@ -103,16 +81,6 @@
                             <div class="status_card">Status</div>
                         </div>
                         <div class="list_cards">
-                            <!-- <div class="riwayat_card">
-                                <div class="tanggal_card">
-                                    <div class="hari">Senin, 12 Juni 2023</div>
-                                    <div class="jam">09:00 - 10:00</div>
-                                </div>
-                                <div class="matkul_card">AIF233102 Rekayasa Perangkat Lunak - Kelas A</div>
-                                <div class="kelompok_card">Kelompok 1</div>
-                                <div class="ruangan_card">Ruang 101</div>
-                                <div class="status_card">Selesai</div>
-                            </div> -->
                         </div>
                     </div>
                 </div>

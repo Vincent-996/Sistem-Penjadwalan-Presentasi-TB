@@ -1,99 +1,174 @@
-const mkDanKelas = document.querySelector("#mkDanKelas");
-const tbody = document.querySelector("#tbody");
-const selectorKelompok = document.querySelector("#selectorKelompok");
-const btnPindahKelompok = document.querySelector("#btnPindahKelompok");
-const namaMk = document.querySelector("p.identity-name");
+import { ambilUser } from "./guard.js";
+import { setupNotifikasi } from "./notifikasi-ui.js";
 
-let data = [];
-let kelompok = [];
-let i, j, k;
-let classID, groupID;
+const user = await ambilUser("MAHASISWA");
+await setupNotifikasi("notifikasi");
 
-function emptyEverything() {
-    tbody.innerHTML = "";
-    selectorKelompok.innerHTML = '<option value="">Pilih Kelompok</option>';
+const selectKelas = document.getElementById("selectKelas");
+const badgeKelompokSaya = document.getElementById("badgeKelompokSaya");
+const badgeSlotStatus = document.getElementById("badgeSlotStatus");
+const container = document.getElementById("daftarKelompokContainer");
+const listAnggotaEl = document.getElementById("listAnggotaKelas");
+const errBox = document.getElementById("kelError");
+const errBody = document.getElementById("kelErrorBody");
+const okBox = document.getElementById("kelSuccess");
+const okBody = document.getElementById("kelSuccessBody");
 
-    // btnPindahKelompok.enabled = false;
-    // selectorKelompok.enabled = false;
+let kelasList = [];
+
+function showErr(msg) {
+    okBox.hidden = true;
+    errBody.textContent = msg;
+    errBox.hidden = false;
 }
 
-async function populateMkDanKelas() {
-    // fetch data
+function showOk(msg) {
+    errBox.hidden = true;
+    okBody.textContent = msg;
+    okBox.hidden = false;
+}
 
-    mkDanKelas.innerHTML = '<option value="">Pilih mata kuliah &amp; kelas</option>';
+async function loadKelas() {
+    const res = await fetch("/api/kelas");
+    if (res.status === 401) { location.replace("/login.html"); return; }
+    const json = await res.json();
+    kelasList = json.data || [];
 
-    for (i = 0; i < data.kelas?.length ?? 0; i++) {
-        const opt = document.createElement("option");
-        opt.innerText = `${data.kode_mk} ${data.matakuliah.nama_mk} ${data.nama_kelas}`;
-        opt.value = i;
-        mkDanKelas.appendChild(opt);
+    if (kelasList.length === 0) {
+        selectKelas.innerHTML = `<option value="">Belum ada kelas diikuti</option>`;
+        container.innerHTML = `<p class="table-empty">Anda belum terdaftar di kelas manapun. Silakan pilih kelas di halaman Jadwal.</p>`;
+        return;
     }
+
+    selectKelas.replaceChildren(...kelasList.map((k) => Object.assign(document.createElement("option"), {
+        value: String(k.id_kelas),
+        textContent: `${k.kode_mk} ${k.mataKuliah.nama_mk} — Kelas ${k.nama_kelas}`
+    })));
+
+    await loadDetail();
 }
 
-async function refreshKelompok() {
-    // k = indeks kelas yang dipilih pada mkDanKelas
-    k = Number(mkDanKelas.value);
-    namaMk.innerText = `${data.kelas[k].kode_mk} ${data.kelas[k].matakuliah.nama_mk} ${data.kelas[k].nama_kelas}`;
-    // fetch kelompok kelas saja
-    // kelompok = [] fetch semua kelompok dengan data.kelas[k].id_kelas
-    
-    for (i = 0; i < kelompok.length; i++)
-    {
-        const row = document.createElement("tr");
+async function loadDetail() {
+    const id_kelas = Number(selectKelas.value);
+    if (!id_kelas) return;
+    const res = await fetch(`/api/kelompok?id_kelas=${id_kelas}`);
+    const json = await res.json();
+    if (!res.ok) return showErr(json.message || "Gagal memuat data kelompok.");
 
-        const namaKelompok = document.createElement("td");
-        namaKelompok.innerText = kelompok[i].nama_kelompok;
-        row.appendChild(namaKelompok);
-        
-        const anggota = document.createElement("td");
-        let names;
-        if (!kelompok[i].anggota) names = "-";
-        else
-        {
-            names = kelompok[i].anggota[0].nama;
-            for (j = 1; j < anggota.length; j++)
-            {
-                names += `, ${kelompok[i].anggota[j].nama}`;
-            }
+    const { kelas, kelompok, anggotaKelas } = json.data;
+    const terkunci = kelas.statusSlotKelompok === "TUTUP";
+    const deadlineText = kelas.deadlineKelompok ? ` (batas: ${new Date(kelas.deadlineKelompok).toLocaleString("id-ID")})` : "";
+    badgeSlotStatus.textContent = `Slot: ${kelas.statusSlotKelompok}${deadlineText}`;
+    badgeSlotStatus.style.color = terkunci ? "#B42318" : "#067647";
+
+    const kelompokSaya = kelompok.find((k) => k.anggota.some((a) => a.id_mahasiswa === user.id_user));
+    badgeKelompokSaya.textContent = kelompokSaya ? `Terdaftar: ${kelompokSaya.nama_kelompok}` : "Belum gabung kelompok";
+
+    // Render anggota kelas
+    listAnggotaEl.replaceChildren(...anggotaKelas.map((m) => {
+        const row = document.createElement("div");
+        row.style.fontSize = "12.5px";
+        row.style.padding = "5px 8px";
+        row.style.border = "1px solid var(--card-border)";
+        row.style.borderRadius = "4px";
+        row.textContent = `${m.NPM} — ${m.nama}`;
+        return row;
+    }));
+
+    if (kelompok.length === 0) {
+        container.innerHTML = `<p class="table-empty">Dosen belum membuka slot kelompok untuk kelas ini.</p>`;
+        return;
+    }
+
+    container.replaceChildren(...kelompok.map((k) => {
+        const card = document.createElement("div");
+        card.className = "item-card item-card-alt";
+
+        const isMember = k.anggota.some((a) => a.id_mahasiswa === user.id_user);
+        const penuh = k.anggota.length >= k.kuota_kelompok;
+
+        const head = document.createElement("div");
+        head.className = "item-card-header";
+        const presInfo = k.jadwalP
+            ? `Presentasi: ${k.jadwalP.tanggal} ${k.jadwalP.jam_mulai}-${k.jadwalP.jam_selesai} (${k.jadwalP.nama_ruangan})`
+            : "Belum ada jadwal presentasi";
+
+        head.innerHTML = `
+            <div>
+                <strong class="item-card-title">${k.nama_kelompok}</strong>
+                <span class="badge-minggu" style="margin-left:6px;">${k.anggota.length}/${k.kuota_kelompok} anggota</span>
+                <div class="item-card-meta">${presInfo}</div>
+            </div>
+        `;
+
+        const actionDiv = document.createElement("div");
+        if (isMember) {
+            const leaveBtn = document.createElement("button");
+            leaveBtn.type = "button";
+            leaveBtn.className = "btn-danger";
+            leaveBtn.disabled = terkunci;
+            leaveBtn.textContent = terkunci ? "Terkunci" : "Keluar Kelompok";
+            leaveBtn.addEventListener("click", async () => {
+                if (!confirm(`Keluar dari ${k.nama_kelompok}?`)) return;
+                const r = await fetch(`/api/kelompok/${k.id_kelompok}/keluar`, { method: "DELETE" });
+                const j = await r.json();
+                if (!r.ok) return showErr(j.message || "Gagal keluar kelompok.");
+                showOk("Berhasil keluar dari kelompok.");
+                await loadDetail();
+            });
+            actionDiv.append(leaveBtn);
+        } else {
+            const joinBtn = document.createElement("button");
+            joinBtn.type = "button";
+            joinBtn.className = "btn-primary";
+            joinBtn.disabled = terkunci;
+            joinBtn.textContent = terkunci ? "Terkunci" : (penuh ? "Penuh" : "Gabung ke Kelompok");
+            joinBtn.addEventListener("click", async () => {
+                const r = await fetch(`/api/kelompok/${k.id_kelompok}/gabung`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ konfirmasi: false })
+                });
+                const j = await r.json();
+                if (j.status === "confirm_needed") {
+                    if (!confirm(j.message)) return;
+                    const r2 = await fetch(`/api/kelompok/${k.id_kelompok}/gabung`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ konfirmasi: true })
+                    });
+                    const j2 = await r2.json();
+                    if (!r2.ok) return showErr(j2.message || "Gagal mengganti kelompok.");
+                    showOk(j2.message || "Berhasil mengganti kelompok.");
+                    await loadDetail();
+                    return;
+                }
+                if (!r.ok) return showErr(j.message || "Gagal bergabung ke kelompok.");
+                showOk(j.message || "Berhasil bergabung ke kelompok.");
+                await loadDetail();
+            });
+            actionDiv.append(joinBtn);
         }
-        anggota.innerText = names;
-        row.appendChild(anggota);
+        head.append(actionDiv);
 
-        const kapasitas = document.createElement("td");
-        kapasitas.innerText = `${kelompok[i].anggota?.length ?? 0}/${kelompok[i].kuota_kelompok}`;
-        row.appendChild(kapasitas);
+        const members = document.createElement("div");
+        members.style.marginTop = "6px";
+        members.style.fontSize = "12.5px";
+        members.style.color = "var(--muted)";
+        members.textContent = k.anggota.length > 0
+            ? "Anggota: " + k.anggota.map((a) => `${a.nama} (${a.NPM})`).join(", ")
+            : "Belum ada anggota.";
 
-        const status = document.createElement("td");
-        if (kelompok[i].anggota?.length ?? 0 === kelompok[i].kuota_kelompok) status.innerText = "Penuh";
-        else status.innerText = data.statusSlotKelompok === "BUKA" ? "Terbuka" : "Terkunci";
-        row.appendChild(status);
-
-        tbody.appendChild(row);
-    }
-
-    selectorKelompok.innerHTML = '<option value="">Pilih Kelompok</option>';
-
-    for (i = 0; i < kelompok.length; i++)
-    {
-        if (kelompok[i].anggota ?? 0 < kelompok[i].kuota_kelompok)
-        {
-            const opt = document.createElement("option");
-            opt.value = kelompok[i].id_kelompok;
-            selectorKelompok.appendChild(opt);
-        }
-    }
+        card.append(head, members);
+        return card;
+    }));
 }
 
-mkDanKelas.addEventListener("select", refreshKelompok);
+selectKelas.addEventListener("change", loadDetail);
 
-btnPindahKelompok.addEventListener("select", async () => {
-    // update data di db
-    // jika res gagal showAlert
-    refreshKelompok();
+document.getElementById("logout").addEventListener("click", async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    location.replace("/login.html");
 });
 
-console.log(namaMk);
-namaMk.innerText = "Tiki Tiki";
-populateMkDanKelas();
-btnPindahKelompok.disabled = true;
-selectorKelompok.disabled = true;
+await loadKelas();
