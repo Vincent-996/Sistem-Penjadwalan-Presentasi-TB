@@ -8,7 +8,7 @@ import { bacaMenit, keHHMM, waktuBentrok } from "../../utils/time.js";
 
 export const kelasRouter = Router();
 
-// Routing CRUD
+// tambah kelas baru di periode aktif
 kelasRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
     const kode_mk = typeof req.body.kode_mk === "string" ? req.body.kode_mk.trim() : "";
     const nama_kelas = typeof req.body.nama_kelas === "string" ? req.body.nama_kelas.trim() : "";
@@ -57,6 +57,7 @@ kelasRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
     }
 });
 
+// ambil daftar kelas sesuai role (admin = semua, dosen = yg diampu, mhs = yg diikuti)
 kelasRouter.get("/", authenticate, requireRole("ADMIN", "DOSEN", "MAHASISWA"), async (req, res) => {
     const { id_user, role } = currentUser(req);
 
@@ -81,6 +82,7 @@ kelasRouter.get("/", authenticate, requireRole("ADMIN", "DOSEN", "MAHASISWA"), a
     res.status(200).json({ status: "success", data: data });
 });
 
+// edit kelas (dosen cuma boleh ubah status slot & deadline)
 kelasRouter.patch("/:id_kelas", authenticate, requireRole("ADMIN", "DOSEN"), async (req, res) => {
     const { id_user, role } = currentUser(req);
     const id_kelas = Number(req.params.id_kelas);
@@ -153,6 +155,7 @@ kelasRouter.patch("/:id_kelas", authenticate, requireRole("ADMIN", "DOSEN"), asy
     }
 });
 
+// hapus kelas (ditolak kalau udah ada kelompok yg terjadwal presentasi)
 kelasRouter.delete("/:id_kelas", authenticate, requireRole("ADMIN"), async (req, res) => {
     const id_kelas = Number(req.params.id_kelas);
     if (!Number.isInteger(id_kelas) || id_kelas <= 0) { res.status(400).json({ status: "error", message: "id_kelas harus angka" }); return; }
@@ -179,7 +182,7 @@ kelasRouter.delete("/:id_kelas", authenticate, requireRole("ADMIN"), async (req,
     }
 });
 
-// Daftar kelas yg bisa dipilih mahasiswa pada periode terbaru
+// daftar kelas yg bisa dipilih mahasiswa pada periode terbaru
 kelasRouter.get("/tersedia", authenticate, requireRole("MAHASISWA"), async (_req, res) => {
     const periode = await db.periodeAkademik.findFirst({ orderBy: { id_periode: "desc" } });
     if (!periode) { res.status(409).json({ status: "error", message: "belum ada periode akademik" }); return; }
@@ -206,7 +209,7 @@ kelasRouter.get("/tersedia", authenticate, requireRole("MAHASISWA"), async (_req
     res.status(200).json({ status: "success", data: { periode, kelas } });
 });
 
-// Mahasiswa cuman boleh mengisi jadwal semesternya sekali, dikunci setelah save
+// mahasiswa cuma boleh simpan jadwal semesternya sekali, lgsg dikunci abis save
 kelasRouter.put("/saya", authenticate, requireRole("MAHASISWA"), async (req, res) => {
     const { id_user } = currentUser(req);
 
@@ -265,6 +268,7 @@ kelasRouter.put("/saya", authenticate, requireRole("MAHASISWA"), async (req, res
             const mk = kelas.map((k) => k.kode_mk);
             if (new Set(mk).size !== mk.length) throw Object.assign(new Error("tidak boleh memilih dua kelas untuk mata kuliah yang sama"), { status: 409 });
 
+            // cek bentrok jam antar kelas yg dipilih
             for (let i = 0; i < kelas.length; i++) {
                 for (let j = i + 1; j < kelas.length; j++) {
                     const k1 = kelas[i];
@@ -305,7 +309,7 @@ kelasRouter.put("/saya", authenticate, requireRole("MAHASISWA"), async (req, res
     res.status(200).json({ status: "success", jumlah: ids.length });
 });
 
-// Admin bs menambah mahasiswa ke kelas 
+// admin tambahin mahasiswa ke kelas secara manual
 kelasRouter.post("/:id_kelas/anggota", authenticate, requireRole("ADMIN"), async (req, res) => {
     const id_kelas = Number(req.params.id_kelas);
     if (!Number.isInteger(id_kelas) || id_kelas <= 0) { res.status(400).json({ status: "error", message: "id_kelas harus angka" }); return; }
@@ -352,7 +356,7 @@ kelasRouter.post("/:id_kelas/anggota", authenticate, requireRole("ADMIN"), async
     res.status(200).json({ status: "success", ditambahkan, gagal });
 });
 
-// Admin, Dosen pemilik kelas, dan Mahasiswa anggota kelas melihat list mahasiswa
+// lihat daftar anggota kelas (admin, dosen pengampu, atau mhs anggotanya)
 kelasRouter.get("/:id_kelas/anggota", authenticate, requireRole("ADMIN", "DOSEN", "MAHASISWA"), async (req, res) => {
     const { id_user, role } = currentUser(req);
     const id_kelas = Number(req.params.id_kelas);
@@ -375,7 +379,7 @@ kelasRouter.get("/:id_kelas/anggota", authenticate, requireRole("ADMIN", "DOSEN"
     res.status(200).json({ status: "success", data });
 });
 
-// Admin mengeluarkan mahasiswa dari kelas
+// admin keluarin mahasiswa dari kelas (ditolak kalau masih gabung kelompok)
 kelasRouter.delete("/:id_kelas/anggota", authenticate, requireRole("ADMIN"), async (req, res) => {
     const id_kelas = Number(req.params.id_kelas);
     if (!Number.isInteger(id_kelas) || id_kelas <= 0) { res.status(400).json({ status: "error", message: "id_kelas harus angka" }); return; }

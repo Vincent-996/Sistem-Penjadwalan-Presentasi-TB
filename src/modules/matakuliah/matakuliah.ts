@@ -6,7 +6,7 @@ import { withTx } from "../../config/tx.js";
 
 export const mkRouter = Router();
 
-// Routing CRUD
+// ambil list matkul + filter search nama
 mkRouter.get("/", authenticate, requireRole("ADMIN", "MAHASISWA", "DOSEN"), async (req, res) => {
     const search = String(req.query.search ?? req.query.name ?? "").trim();
     const data = await db.matakuliah.findMany({
@@ -33,6 +33,7 @@ mkRouter.get("/:kode_mk", authenticate, requireRole("ADMIN", "MAHASISWA", "DOSEN
     res.json({ status: "success", data: data });
 });
 
+// tambah matkul baru (bisa sekalian bikin tugas besar & banyak kelas)
 mkRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
     const kode_mk = req.body.kode_mk;
     const nama_mk = req.body.nama_mk;
@@ -66,6 +67,7 @@ mkRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
     const namaTrim = String(nama_mk).trim();
     const kelasList = Array.isArray(req.body.kelas_list) ? req.body.kelas_list : null;
 
+    // kalau ada kelas_list, buat matkul + tugasBesar + kelasnya sekalian dlm 1 transaksi
     if (kelasList && kelasList.length > 0) {
         const periode = await db.periodeAkademik.findFirst({ orderBy: { id_periode: "desc" } });
         if (!periode) {
@@ -112,12 +114,12 @@ mkRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
     res.status(201).json({ status: "success", message: "data berhasil dimasukkan ke database" });
 });
 
+// update nama_mk atau sks (validasi dulu biar gak masuk DB dgn tipe salah)
 mkRouter.patch("/:kode_mk", authenticate, requireRole("ADMIN"), async (req, res) => {
     const kode_mk = String(req.params.kode_mk);
     const nama_mk = req.body.nama_mk;
     const sks = req.body.sks;
 
-    // validasi sks dulu agar tidak masuk db jika bukan integer, nama_mk <= 100 karakter, dan salah satunya harus di update
     if (!Number.isInteger(Number(sks)) && sks !== undefined) {
         res.status(400).json({ status: "error", message: "sks harus merupakan angka" });
         return;
@@ -153,6 +155,7 @@ mkRouter.patch("/:kode_mk", authenticate, requireRole("ADMIN"), async (req, res)
     res.status(200).json({ status: "success", data: data });
 });
 
+// hapus matkul berdasarkan kode_mk
 mkRouter.delete("/:kode_mk", authenticate, requireRole("ADMIN"), async (req, res) => {
     const kode_mk = String(req.params.kode_mk).trim();
 

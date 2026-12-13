@@ -10,6 +10,7 @@ function makeToken(payload: Record<string, unknown>) {
     return jwt.sign(payload, secret, { expiresIn: "1h" });
 }
 
+// mock count & periode DB buat ngetes statistik dashboard admin
 const mockDb = vi.hoisted(() => ({
     dosen: { count: vi.fn() },
     mahasiswa: { count: vi.fn() },
@@ -32,6 +33,7 @@ describe("get /", () => {
         process.env.JWT_SECRET = secret;
     });
 
+    // pastiin angka count & periode kepake semua di response GET /admin
     it("informasi umum dashboard", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
         mockDb.dosen.count.mockResolvedValue(28);

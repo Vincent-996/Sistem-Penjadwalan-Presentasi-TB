@@ -14,6 +14,7 @@ export const importRouter = Router();
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // maks 10mb
 const ALLOWED_EXT = /\.(xlsx|xls|csv)$/i;
 
+// filter upload biar cuma nerima .xlsx, .xls, atau .csv
 const upload = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: MAX_FILE_BYTES },
@@ -35,6 +36,7 @@ interface TemplateDef {
     deskripsi: string;
 }
 
+// definisi kolom wajib/opsional & contoh isi per kategori import
 const TEMPLATES: Record<Kategori, TemplateDef> = {
     dosen: {
         required: ["nama", "nip", "email"],
@@ -96,6 +98,7 @@ function formatCell(val: unknown): string {
     return String(val).trim();
 }
 
+// baca sheet pertama Excel/CSV & normalkan nama headernya
 function parseSpreadsheet(buffer: Buffer): { headers: string[]; rows: Record<string, string>[] } {
     const wb = XLSX.read(buffer, { type: "buffer", cellDates: true });
     const firstSheetName = wb.SheetNames[0];
@@ -124,6 +127,7 @@ importRouter.get("/templates", authenticate, requireRole("ADMIN"), (_req, res) =
     res.status(200).json({ status: "success", data: TEMPLATES });
 });
 
+// download file template .xlsx atau .csv sesuai kategori
 importRouter.get("/template/:kategori", authenticate, requireRole("ADMIN"), (req, res) => {
     const kategori = String(req.params.kategori).trim().toLowerCase();
     if (!isKategori(kategori)) {
@@ -153,6 +157,7 @@ importRouter.get("/template/:kategori", authenticate, requireRole("ADMIN"), (req
     res.send(buf);
 });
 
+// proses upload & import massal dalam 1 transaksi (kalau ada error, semua rollback)
 importRouter.post("/:kategori", authenticate, requireRole("ADMIN"), (req, res, next) => {
     upload.single("file")(req, res, (err: any) => {
         if (err) {
@@ -190,6 +195,7 @@ importRouter.post("/:kategori", authenticate, requireRole("ADMIN"), (req, res, n
         let inserted = 0;
 
         await withTx(async (tx) => {
+            // import akun dosen/mahasiswa (password default: Unpar+NIP atau NPM)
             if (kategori === "dosen" || kategori === "mahasiswa") {
                 const isDosen = kategori === "dosen";
                 const idKey = isDosen ? "nip" : "npm";
@@ -273,6 +279,7 @@ importRouter.post("/:kategori", authenticate, requireRole("ADMIN"), (req, res, n
                     await tx.ruangan.create({ data: p });
                     inserted++;
                 }
+            // import matkul sekaligus auto-bikin tugas besar & kelas kalau jumlah_kelas diisi
             } else if (kategori === "matakuliah") {
                 const periode = await tx.periodeAkademik.findFirst({ orderBy: { id_periode: "desc" } });
                 const seen = new Set<string>();
@@ -347,6 +354,7 @@ importRouter.post("/:kategori", authenticate, requireRole("ADMIN"), (req, res, n
                     }
                     inserted++;
                 }
+            // import kelas per periode aktif
             } else if (kategori === "kelas") {
                 const periode = await tx.periodeAkademik.findFirst({ orderBy: { id_periode: "desc" } });
                 if (!periode) throw Object.assign(new Error("Belum ada periode akademik"), { status: 409 });
@@ -387,6 +395,7 @@ importRouter.post("/:kategori", authenticate, requireRole("ADMIN"), (req, res, n
                     inserted++;
                 }
                 if (errors.length > 0) throw Object.assign(new Error(errors.slice(0, 5).join("; ")), { status: 400, details: errors });
+            // import jadwal kuliah mingguan
             } else if (kategori === "jadwal") {
                 const periode = await tx.periodeAkademik.findFirst({ orderBy: { id_periode: "desc" } });
                 if (!periode) throw Object.assign(new Error("Belum ada periode akademik"), { status: 409 });
@@ -418,6 +427,7 @@ importRouter.post("/:kategori", authenticate, requireRole("ADMIN"), (req, res, n
                     inserted++;
                 }
                 if (errors.length > 0) throw Object.assign(new Error(errors.slice(0, 5).join("; ")), { status: 400, details: errors });
+            // import jadwal ujian UTS/UAS
             } else if (kategori === "ujian") {
                 for (let idx = 0; idx < rows.length; idx++) {
                     const rowNum = idx + 2;

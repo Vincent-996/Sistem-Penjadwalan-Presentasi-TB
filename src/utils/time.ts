@@ -5,7 +5,7 @@ export const JAM_TUTUP = 20 * 60;
 
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Ganti format HH:MM ke menit dari 00:00
+// ubah format HH:MM jadi total menit dari 00:00
 export function keMenit(v: unknown): number | null {
     if (typeof v !== "string") return null;
     const m = /^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(v.trim());
@@ -13,24 +13,24 @@ export function keMenit(v: unknown): number | null {
     return Number(m[1]) * 60 + Number(m[2]);
 }
 
-// Ganti format date ke menit dari 00:00 hari tertentu
+// ambil total menit dari Date atau string jam
 export function bacaMenit(v: unknown): number {
     if (v instanceof Date) return v.getUTCHours() * 60 + v.getUTCMinutes();
     const [j, m] = String(v).split(":").map(Number);
     return j * 60 + m;
 }
 
-// Ganti menit sejak 00:00 menjadi HH:MM
+// ubah total menit balik ke string HH:MM
 export function keHHMM(menit: number): string {
     return String(Math.floor(menit / 60)).padStart(2, "0") + ":" + String(menit % 60).padStart(2, "0");
 }
 
-// Ganti menit sejak hari tertentu jadi date
+// bungkus menit ke Date UTC (1970-01-01) buat kolom Time Prisma
 export function keWaktu(menit: number): Date {
     return new Date(Date.UTC(1970, 0, 1, Math.floor(menit / 60), menit % 60));
 }
 
-// Ganti tanggal jadi date UTC jam 00:00
+// parse tanggal YYYY-MM-DD jadi Date UTC jam 00:00
 export function parseTanggalUTC(v: unknown): Date | null {
     if (v instanceof Date && !Number.isNaN(v.getTime())) {
         return new Date(Date.UTC(v.getUTCFullYear(), v.getUTCMonth(), v.getUTCDate()));
@@ -46,7 +46,7 @@ export function parseTanggalUTC(v: unknown): Date | null {
     return dt;
 }
 
-// format date menjadi YYYY:MM:DD
+// format Date jadi string YYYY-MM-DD
 export function keTanggalISO(d: Date): string {
     return d.toISOString().slice(0, 10);
 }
@@ -59,12 +59,12 @@ const HARI_BY_DAY: Record<number, Hari> = {
     5: Hari.JUMAT,
 };
 
-// Mapping date jadi hari
+// konversi Date ke enum Hari (Senin-Jumat), null kalau weekend
 export function tanggalKeHari(d: Date): Hari | null {
     return HARI_BY_DAY[d.getUTCDay()] ?? null;
 }
 
-// Mengecek jika 2 range waktu berbeda saling tabrakan
+// cek apakah 2 rentang waktu saling overlap
 export function waktuBentrok(aStart: number, aEnd: number, bStart: number, bEnd: number): boolean {
     return aStart < bEnd && aEnd > bStart;
 }

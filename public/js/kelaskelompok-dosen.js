@@ -2,7 +2,7 @@ import { ambilUser } from "./guard.js";
 import { setupNotifikasi } from "./notifikasi-ui.js";
 
 await ambilUser("DOSEN");
-await setupNotifikasi("notifikasi");
+await setupNotifikasi("notifikasi"); // pasang notif di navbar
 
 const selectKelas = document.getElementById("selectKelas");
 const badgeTotalMhs = document.getElementById("badgeTotalMhs");
@@ -31,6 +31,7 @@ function showOk(msg) {
     okBox.hidden = false;
 }
 
+// ambil daftar kelas yg diampu dosen buat dropdown
 async function loadKelas() {
     const res = await fetch("/api/kelas");
     if (res.status === 401) { location.replace("/login.html"); return; }
@@ -54,6 +55,7 @@ async function loadKelas() {
     await loadDetail();
 }
 
+// ambil data kelompok & mahasiswa untuk kelas yg dipilih
 async function loadDetail() {
     const id_kelas = Number(selectKelas.value);
     if (!id_kelas) return;
@@ -65,6 +67,7 @@ async function loadDetail() {
     renderDetail();
 }
 
+// render info ringkasan, sidebar anggota kelas, & kartu tiap kelompok
 function renderDetail() {
     if (!currentDetail) return;
     const { kelas, kelompok, anggotaKelas } = currentDetail;
@@ -75,6 +78,7 @@ function renderDetail() {
     badgeStatusSlot.textContent = `Slot: ${kelas.statusSlotKelompok}${deadlineInfo}`;
     badgeStatusSlot.style.color = kelas.statusSlotKelompok === "BUKA" ? "#067647" : "#B42318";
 
+    // mapping mahasiswa ke nama kelompoknya buat badge status di sidebar
     const mhsKelompok = new Map();
     for (const k of kelompok) {
         for (const a of k.anggota) mhsKelompok.set(a.id_mahasiswa, k.nama_kelompok);
@@ -117,6 +121,7 @@ function renderDetail() {
 
         const headBtns = document.createElement("div");
         headBtns.className = "table-actions";
+        // kelompok yg udah dijadwalin presentasi gak boleh dihapus
         if (!k.jadwalP) {
             const delBtn = document.createElement("button");
             delBtn.type = "button";
@@ -186,6 +191,7 @@ function renderDetail() {
         selMhs.innerHTML = `<option value="">-- Masukkan mahasiswa --</option>` + kandidat.map((a) => `<option value="${a.id_mahasiswa}">${a.NPM} - ${a.nama}</option>`).join("");
 
         let selReplace = null;
+        // kalau slot udah penuh, sediain dropdown buat nukar anggota yg ada
         if (k.anggota.length >= k.kuota_kelompok && k.anggota.length > 0) {
             selReplace = document.createElement("select");
             selReplace.className = "select-input";
@@ -224,6 +230,7 @@ function renderDetail() {
 
 selectKelas.addEventListener("change", loadDetail);
 
+// generate banyak kelompok sekaligus dengan ukuran merata
 document.getElementById("formGenerateKelompok").addEventListener("submit", async (e) => {
     e.preventDefault();
     const id_kelas = Number(selectKelas.value);
@@ -240,6 +247,7 @@ document.getElementById("formGenerateKelompok").addEventListener("submit", async
     await loadDetail();
 });
 
+// bikin 1 kelompok manual
 document.getElementById("formBuatKelompok").addEventListener("submit", async (e) => {
     e.preventDefault();
     const id_kelas = Number(selectKelas.value);
@@ -257,6 +265,7 @@ document.getElementById("formBuatKelompok").addEventListener("submit", async (e)
     await loadDetail();
 });
 
+// buka pendaftaran slot kelompok buat mahasiswa (reset deadline)
 document.getElementById("btnBukaSlot").addEventListener("click", async () => {
     const id_kelas = Number(selectKelas.value);
     if (!id_kelas) return;
@@ -276,6 +285,7 @@ document.getElementById("btnTutupSlot").addEventListener("click", () => {
     panelTutup.hidden = !panelTutup.hidden;
 });
 
+// kunci slot kelompok langsung
 document.getElementById("btnTutupSekarang").addEventListener("click", async () => {
     const id_kelas = Number(selectKelas.value);
     if (!id_kelas) return;
@@ -291,6 +301,7 @@ document.getElementById("btnTutupSekarang").addEventListener("click", async () =
     await loadDetail();
 });
 
+// pasang batas waktu otomatis penutupan slot kelompok
 document.getElementById("btnSetDeadline").addEventListener("click", async () => {
     const id_kelas = Number(selectKelas.value);
     const val = document.getElementById("inputDeadlineSlot").value;
@@ -307,6 +318,7 @@ document.getElementById("btnSetDeadline").addEventListener("click", async () => 
     await loadDetail();
 });
 
+// untuk tombol logout
 document.getElementById("logout").addEventListener("click", async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     location.replace("/login.html");

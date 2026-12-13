@@ -7,7 +7,7 @@ import { db } from "../../config/db.js";
 const GENERAL = ["/auth/login", "/auth/logout", "/auth/me", "/auth/change-password"];
 const PILIH_KELAS: readonly string[] = ["/kelas/tersedia", "/kelas/saya"];
 
-// Simpan token yang sudah logout / invalid sebelum expired
+// simpen token yg udah logout sebelum expired (in-memory blacklist)
 const revokedTokens = new Map<string, number>();
 
 export function revokeToken(token: string | undefined, secret: string | undefined) {
@@ -26,12 +26,12 @@ export function revokeToken(token: string | undefined, secret: string | undefine
     }
 }
 
-// Mengecek apakah role yang dicek lewat jwt itu merupakan role yang valid
+// pastiin role dari payload JWT valid sesuai enum Prisma
 function isRole(v: unknown): v is Role {
     return typeof v === "string" && (Object.values(Role) as string[]).includes(v);
 }
 
-// Auth middleware untuk bridging dari login request ke handler setelah sukses
+// cek cookie JWT & pasang req.user sebelum masuk handler
 export function authenticate(req: Request, res: Response, next: NextFunction) {
     const token = req.cookies.token;
     const secret = process.env.JWT_SECRET;
@@ -64,18 +64,16 @@ export function authenticate(req: Request, res: Response, next: NextFunction) {
     next();
 }
 
-// Middleware pengecekan hak akses, sebelum mengakses sebuah endpoint
+// cek role user yg boleh akses endpoint
 export function requireRole(...valid: string[]) {
     return (req: Request, res: Response, next: NextFunction) => {
         const user = req.user;
 
-        // Handling jika user tidak ada, atau tidak lengkap dari hasil authentication
         if (!user || !user.role) {
             res.status(401).json({ status: "error", message: "authentication belum dijalankan." });
             return;
         }
 
-        // Handling hak akses
         if (!valid.includes(user.role)) {
             res.status(403).json({ status: "forbidden", message: "user tidak berhak mengakses." });
             return;
@@ -85,13 +83,13 @@ export function requireRole(...valid: string[]) {
     }
 }
 
-// Helper untuk mengecek user setiap kali ada request
+// ambil req.user dengan jaminan udah lolos authenticate
 export function currentUser(req: Request) {
     if (!req.user) throw Object.assign(new Error("belum terautentikasi"), { status: 401 });
     return req.user;
 }
 
-// Helper sebagai gerbang selama ganti_password masih true, kecuali untuk request general
+// gerbang wajib ganti password & pilih kelas (kecuali endpoint whitelist)
 export function passwordGate(req: Request, res: Response, next: NextFunction) {
     if (GENERAL.includes(req.path)) {
         next();

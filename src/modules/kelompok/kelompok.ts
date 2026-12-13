@@ -8,6 +8,7 @@ import { bacaMenit, keHHMM, keTanggalISO } from "../../utils/time.js";
 
 export const kelompokRouter = Router();
 
+// kalau deadline udah lewat, anggep & sync status slot jadi TUTUP
 async function getEffectiveSlotStatus(kelas: { id_kelas: number; statusSlotKelompok: Slot; deadlineKelompok: Date | null }): Promise<Slot> {
     if (kelas.statusSlotKelompok === Slot.TUTUP) return Slot.TUTUP;
     if (kelas.deadlineKelompok && kelas.deadlineKelompok.getTime() <= Date.now()) {
@@ -17,7 +18,7 @@ async function getEffectiveSlotStatus(kelas: { id_kelas: number; statusSlotKelom
     return Slot.BUKA;
 }
 
-// Daftar kelompok pada sebuah kelas (Dosen pengampu, Mahasiswa anggota kelas, Admin)
+// ambil daftar kelompok & anggota di satu kelas
 kelompokRouter.get("/", authenticate, requireRole("ADMIN", "DOSEN", "MAHASISWA"), async (req, res) => {
     const { id_user, role } = currentUser(req);
     const id_kelas = Number(req.query.id_kelas);
@@ -111,7 +112,7 @@ kelompokRouter.get("/", authenticate, requireRole("ADMIN", "DOSEN", "MAHASISWA")
     });
 });
 
-// membuat slot kelompok
+// generate slot kelompok sekaligus dengan kuota dibagi rata
 kelompokRouter.post("/generate", authenticate, requireRole("DOSEN"), async (req, res) => {
     const { id_user } = currentUser(req);
     const id_kelas = Number(req.body.id_kelas);
@@ -170,7 +171,7 @@ kelompokRouter.post("/generate", authenticate, requireRole("DOSEN"), async (req,
     }
 });
 
-// menambah kelompok custom manual
+// tambah 1 kelompok manual
 kelompokRouter.post("/", authenticate, requireRole("DOSEN"), async (req, res) => {
     const { id_user } = currentUser(req);
     const id_kelas = Number(req.body.id_kelas);
@@ -231,6 +232,7 @@ kelompokRouter.patch("/:id_kelompok", authenticate, requireRole("DOSEN"), async 
     }
 });
 
+// hapus kelompok (batalin jadwal presentasinya dulu kalau udah ada)
 kelompokRouter.delete("/:id_kelompok", authenticate, requireRole("DOSEN"), async (req, res) => {
     const { id_user } = currentUser(req);
     const id_kelompok = Number(req.params.id_kelompok);
@@ -245,7 +247,7 @@ kelompokRouter.delete("/:id_kelompok", authenticate, requireRole("DOSEN"), async
     res.status(200).json({ status: "success", message: "kelompok dihapus" });
 });
 
-// mahasiswa gabung ke suatu kelompok
+// mahasiswa gabung ke kelompok (minta konfirmasi kalau mau pindah dari kelompok lain)
 kelompokRouter.post("/:id_kelompok/gabung", authenticate, requireRole("MAHASISWA"), async (req, res) => {
     const { id_user } = currentUser(req);
     const id_kelompok = Number(req.params.id_kelompok);
@@ -328,7 +330,7 @@ kelompokRouter.post("/:id_kelompok/gabung", authenticate, requireRole("MAHASISWA
     }
 });
 
-// Mahasiswa keluar dari kelompok (selama slot terbuka)
+// mahasiswa keluar dari kelompok selama slot masih kebuka
 kelompokRouter.delete("/:id_kelompok/keluar", authenticate, requireRole("MAHASISWA"), async (req, res) => {
     const { id_user } = currentUser(req);
     const id_kelompok = Number(req.params.id_kelompok);
@@ -351,7 +353,7 @@ kelompokRouter.delete("/:id_kelompok/keluar", authenticate, requireRole("MAHASIS
     }
 });
 
-// Dosen memasukkan / memindahkan mahasiswa ke slot kelompok
+// dosen masukin atau pindahin mahasiswa ke slot kelompok
 kelompokRouter.post("/:id_kelompok/anggota", authenticate, requireRole("DOSEN"), async (req, res) => {
     const { id_user } = currentUser(req);
     const id_kelompok = Number(req.params.id_kelompok);
@@ -384,12 +386,12 @@ kelompokRouter.post("/:id_kelompok/anggota", authenticate, requireRole("DOSEN"),
                 throw Object.assign(new Error("mahasiswa sudah berada di kelompok ini"), { status: 409 });
             }
 
-            // Keluarkan dari kelompok lain di kelas yang sama jika ada
+            // keluarin dr kelompok lain di kelas yg sama kalau ada
             await tx.anggotaKelompok.deleteMany({
                 where: { id_mahasiswa, id_kelas: kel.id_kelas }
             });
 
-            // Jika slot penuh, keluarkan mahasiswa yang diganti
+            // kalau slot udah penuh, gantiin mahasiswa target yg dipilih
             if (kel.anggotaKelompok.length >= kel.kuota_kelompok) {
                 const targetReplace = replace_id_mahasiswa ?? (req.body.replace_last ? kel.anggotaKelompok[kel.anggotaKelompok.length - 1]?.id_mahasiswa : null);
                 if (!targetReplace) {
@@ -408,7 +410,7 @@ kelompokRouter.post("/:id_kelompok/anggota", authenticate, requireRole("DOSEN"),
     }
 });
 
-// Dosen mengeluarkan mahasiswa dari kelompok
+// dosen keluarin mahasiswa dari kelompok
 kelompokRouter.delete("/:id_kelompok/anggota/:id_mahasiswa", authenticate, requireRole("DOSEN"), async (req, res) => {
     const { id_user } = currentUser(req);
     const id_kelompok = Number(req.params.id_kelompok);

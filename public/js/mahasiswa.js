@@ -17,7 +17,7 @@ const namaInput = document.getElementById("nama");
 
 let data = [];
 let halaman = 1;
-const terpilih = new Set();
+const terpilih = new Set(); // nyimpen id mahasiswa yg dicentang buat hapus massal
 
 function showAlert(element, message) {
     element.hidden = false;
@@ -65,6 +65,7 @@ function renderPagination() {
     );
 }
 
+// render baris tabel per halaman & sinkronin tombol hapus / checkbox
 function render() {
     const baris = pageRows();
 
@@ -88,6 +89,7 @@ function render() {
         unlockBtn.type = "button";
         unlockBtn.className = "btn-ghost";
         unlockBtn.textContent = "Buka Kunci Kelas";
+        // buka kunci pilihan kelas biar mahasiswa bisa edit jadwal lagi
         unlockBtn.addEventListener("click", async () => {
             if (!confirm(`Buka kunci pilihan kelas untuk ${user.nama}?`)) return;
             const r = await fetch(`/api/user/${user.id_user}/reset-kelas`, { method: "PATCH" });
@@ -118,6 +120,7 @@ function render() {
     renderPagination();
 }
 
+// ambil daftar mahasiswa dari backend lalu refresh tabel
 async function load() {
     listError.hidden = true;
     try {
@@ -129,13 +132,14 @@ async function load() {
 
         data = json.data;
         terpilih.clear();
-        halaman = Math.min(halaman, Math.max(1, Math.ceil(data.length / PER_HALAMAN)));
+        halaman = Math.min(halaman, Math.max(1, Math.ceil(data.length / PER_HALAMAN))); // jaga halaman gak out-of-range kalau abis hapus data
         render();
     } catch {
         showAlert(listError, "Daftar mahasiswa tidak dapat diambil. Coba muat ulang halaman.");
     }
 }
 
+// update Set terpilih pas checkbox baris dicentang
 tbody.addEventListener("change", (event) => {
     if (event.target.type !== "checkbox") return;
 
@@ -150,6 +154,7 @@ tbody.addEventListener("change", (event) => {
     pilihHalaman.checked = baris.length > 0 && baris.every((user) => terpilih.has(user.id_user));
 });
 
+// centang atau batalin semua baris di halaman aktif
 pilihHalaman.addEventListener("change", () => {
     for (const user of pageRows()) {
         if (pilihHalaman.checked) terpilih.add(user.id_user);
@@ -158,6 +163,7 @@ pilihHalaman.addEventListener("change", () => {
     render();
 });
 
+// hapus akun mahasiswa yg dicentang secara massal
 hapusBtn.addEventListener("click", async () => {
     const ids = [...terpilih];
     if (!confirm(`Hapus ${ids.length} akun mahasiswa?`)) return;
@@ -187,6 +193,7 @@ document.getElementById("tambahBtn").addEventListener("click", () => {
     namaInput.focus({ preventScroll: true });
 });
 
+// handle submit form tambah akun mahasiswa baru
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
     formError.hidden = true;
@@ -197,6 +204,7 @@ form.addEventListener("submit", async (event) => {
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
 
+    // validasi input frontend sebelum dikirim
     if (!nama || !npm || !email || !password) {
         showAlert(formError, "Semua kolom harus diisi.");
         return;
@@ -211,7 +219,7 @@ form.addEventListener("submit", async (event) => {
     }
 
     const submitBtn = form.querySelector("button[type=submit]");
-    submitBtn.disabled = true;
+    submitBtn.disabled = true; // biar gak spam submit selama request jalan
     try {
         const res = await fetch("/api/user", {
             method: "POST",
@@ -238,6 +246,7 @@ form.addEventListener("submit", async (event) => {
     }
 });
 
+// untuk tombol logout
 document.getElementById("logout").addEventListener("click", async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     location.replace("/login.html");

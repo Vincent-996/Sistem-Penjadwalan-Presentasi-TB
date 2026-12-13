@@ -10,6 +10,7 @@ function makeToken(payload: Record<string, unknown>) {
     return jwt.sign(payload, secret, { expiresIn: "1h" });
 }
 
+// mock model matakuliah biar test CRUD jalan tanpa DB
 const mockDb = vi.hoisted(() => ({
     matakuliah: {
         findUnique: vi.fn(),
@@ -27,6 +28,7 @@ vi.mock("../../src/config/db.js", () => ({
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
+// mount di "/" dan "/api/matakuliah" karena test case manggil dua-duanya
 app.use(mkRouter);
 app.use("/api/matakuliah", mkRouter);
 
@@ -271,7 +273,7 @@ describe("patch /:kode_mk", () => {
         expect(res.status).toBe(400);
     });
 
-    it("nama mk hanya spasi", async () => {
+    it("kode mk tidak ditemukan", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
         mockDb.matakuliah.findUnique.mockResolvedValue(null);
 

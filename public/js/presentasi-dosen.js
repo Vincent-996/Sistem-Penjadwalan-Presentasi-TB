@@ -2,7 +2,7 @@ import { ambilUser } from "./guard.js";
 import { setupNotifikasi } from "./notifikasi-ui.js";
 
 await ambilUser("DOSEN");
-const notifCtrl = await setupNotifikasi("notifikasi");
+const notifCtrl = await setupNotifikasi("notifikasi"); // pasang notif di navbar
 
 const container = document.getElementById("daftarPresentasiContainer");
 const subJudul = document.getElementById("subJudulPresentasi");
@@ -49,6 +49,7 @@ function showOk(msg) {
     okBox.hidden = false;
 }
 
+// slot dianggap terkunci kalau statusnya TUTUP atau udah lewat deadline
 function isSlotTerkunci(kelas) {
     if (!kelas) return false;
     if (kelas.statusSlotKelompok === "TUTUP") return true;
@@ -56,6 +57,7 @@ function isSlotTerkunci(kelas) {
     return false;
 }
 
+// ambil data kelas, ruangan, & jadwal presentasi sekaligus pas halaman dibuka
 async function loadInitialData() {
     const [resKelas, resRuang, resPres] = await Promise.all([
         fetch("/api/kelas"),
@@ -97,6 +99,7 @@ async function loadInitialData() {
     await notifCtrl?.refreshBadge();
 }
 
+// muat daftar kelompok di kelas & blokir submit kalau slot kelompoknya blm dikunci
 async function loadKelompokForKelas(id_kelas, selectedKelompokId = null) {
     alertBlokir.hidden = true;
     btnSubmit.disabled = false;
@@ -130,6 +133,7 @@ async function loadKelompokForKelas(id_kelas, selectedKelompokId = null) {
     if (selectedKelompokId) inputKelompok.value = String(selectedKelompokId);
 }
 
+// filter & render kartu jadwal presentasi (mendatang / selesai)
 function renderPresentasiList() {
     const fKelas = filterKelas.value;
     const fStatus = filterStatus.value;
@@ -208,6 +212,7 @@ function renderPresentasiList() {
     }));
 }
 
+// masuk mode ubah jadwal (kelas & kelompok dikunci biar gak pindah target)
 async function startEdit(p) {
     editIdJadwalP = p.id_jadwalP;
     judulForm.textContent = `Ubah Presentasi (${p.kelompok?.nama_kelompok ?? ""})`;
@@ -240,6 +245,7 @@ function resetForm() {
     alertMhs.hidden = true;
 }
 
+// batalin jadwal presentasi & kirim notif ke anggota kelompok
 async function batalkan(p) {
     if (!confirm(`Batalkan jadwal presentasi ${p.kelompok?.nama_kelompok ?? ""} pada ${p.tanggal} (${p.jam_mulai}-${p.jam_selesai})?`)) return;
     const res = await fetch(`/api/presentasi/${p.id_jadwalP}`, { method: "DELETE" });
@@ -250,6 +256,7 @@ async function batalkan(p) {
     await loadInitialData();
 }
 
+// cek konflik ruangan/waktu (hard block) & bentrok mahasiswa/dosen (warning aja)
 async function runKonflikCheck() {
     alertBlokir.hidden = true;
     alertMhs.hidden = true;
@@ -318,6 +325,7 @@ document.getElementById("btnFokusFormPresentasi").addEventListener("click", () =
     document.getElementById("panelFormPresentasi").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
+// handle submit jadwalkan baru atau simpan perubahan presentasi
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const id_kelompok = Number(inputKelompok.value);
@@ -360,6 +368,7 @@ form.addEventListener("submit", async (e) => {
     }
 });
 
+// untuk tombol logout
 document.getElementById("logout").addEventListener("click", async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     location.replace("/login.html");

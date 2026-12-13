@@ -12,6 +12,7 @@ function toMins(hhmm) {
     return h * 60 + m;
 }
 
+// render tabel jadwal mingguan jam 07:00-19:00 beserta badge periode
 export function renderTimelineTable(timelineData, els) {
     const { periode, week, events, konflikSlots } = timelineData;
     const {
@@ -48,6 +49,7 @@ export function renderTimelineTable(timelineData, els) {
         }
     }
 
+    // loop tiap slot 1 jam (07:00 - 19:00) dan isi jadwal per hari
     const rows = [];
     for (let hour = 7; hour < 20; hour++) {
         const slotStart = hour * 60;
@@ -63,7 +65,7 @@ export function renderTimelineTable(timelineData, els) {
         for (const day of week.days) {
             const td = document.createElement("td");
 
-            if (day.isLibur) {
+            if (day.isLibur) { // hari libur nasional langsung blokir 1 kolom penuh
                 const card = document.createElement("div");
                 card.className = "slot-card slot-ujian";
                 card.innerHTML = `<span class="slot-title">Libur Nasional</span><span class="slot-sub">${escapeHtml(day.keteranganLibur || "")}</span>`;
@@ -72,6 +74,7 @@ export function renderTimelineTable(timelineData, els) {
                 continue;
             }
 
+            // cari event & bentrok yg irisan waktunya masuk ke slot jam ini
             const dayEvents = events.filter((ev) =>
                 ev.tanggal === day.tanggal && toMins(ev.jam_mulai) < slotEnd && toMins(ev.jam_selesai) > slotStart
             );
@@ -103,6 +106,7 @@ export function renderTimelineTable(timelineData, els) {
                 }
 
                 if (dayKonflik.length > 0) {
+                    // gabungin detail bentrok unik buat ditampilin di kartu konflik
                     const details = [...new Set(dayKonflik.flatMap((k) => k.detail))];
                     const card = document.createElement("div");
                     card.className = "slot-card slot-bentrok";
@@ -120,6 +124,7 @@ export function renderTimelineTable(timelineData, els) {
     timelineBody.replaceChildren(...rows);
 }
 
+// escape karakter HTML biar aman pas masuk innerHTML
 function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 }

@@ -3,7 +3,7 @@ import { setupNotifikasi } from "./notifikasi-ui.js";
 
 const SEMESTER = { GANJIL: "Ganjil", GENAP: "Genap" };
 const user = await ambilUser("MAHASISWA");
-await setupNotifikasi("notifikasi");
+await setupNotifikasi("notifikasi"); // pasang notif di navbar
 
 const username = document.getElementById("userName");
 const NPM = document.getElementById("userNPM");
@@ -19,6 +19,7 @@ NPM.textContent = `NPM: ${user.mahasiswa.NPM}`;
 username.textContent = user.nama;
 email.textContent = user.email;
 
+// bikin card buat kelas yg diikuti mahasiswa
 function createClassCard(kelas) {
     const card = document.createElement("div");
     card.className = "class_card";
@@ -35,6 +36,7 @@ function createClassCard(kelas) {
     return card;
 }
 
+// bikin card buat presentasi mendatang 
 function createPresentationCard(item) {
     const card = document.createElement("div");
     card.className = "presentation_card";
@@ -68,6 +70,7 @@ function createPresentationCard(item) {
     return card;
 }
 
+// bikin card buat riwayat presentasi
 function createRiwayatCard(item) {
     const card = document.createElement("div");
     card.className = "riwayat_card";
@@ -105,6 +108,7 @@ function createRiwayatCard(item) {
     return card;
 }
 
+// helper buat render semua jenis kartu & fallback messagenya kalau datanya masih kosong
 function renderList(container, items, createFn, emptyMessage) {
     if (!container) return;
     container.replaceChildren();
@@ -122,6 +126,7 @@ function renderList(container, items, createFn, emptyMessage) {
     container.appendChild(fragment);
 }
 
+// ambil semua data untuk dashboard mahasiswa, lalu build pagenya dengan isi data
 try {
     const res = await fetch("/api/dashboard/mahasiswa");
     if (res.status === 401) { location.replace("/login.html"); throw new Error("401"); }
@@ -139,6 +144,7 @@ try {
     document.getElementById("dashError").hidden = false;
 }
 
+// untuk tombol logout
 document.getElementById("logout").addEventListener("click", async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     location.replace("/login.html");

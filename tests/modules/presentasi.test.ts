@@ -11,6 +11,7 @@ function makeToken(payload: Record<string, unknown>) {
     return jwt.sign(payload, secret, { expiresIn: "1h", jwtid: randomUUID() });
 }
 
+// mock DB & transaksi buat nguji validasi bentrok & notif presentasi
 const mockDb = vi.hoisted(() => ({
     kelompok: { findUnique: vi.fn(), findMany: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
     hariLibur: { findUnique: vi.fn() },
@@ -33,6 +34,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use("/api/presentasi", presentasiRouter);
 
+// fixture kelompok default yg kondisi slotnya udah valid & terkunci
 const baseKelompok = {
     id_kelompok: 1,
     nama_kelompok: "Kelompok 1",
@@ -58,6 +60,7 @@ describe("presentasi module", () => {
     beforeEach(() => {
         vi.clearAllMocks();
         process.env.JWT_SECRET = secret;
+        // set semua mock ke kondisi valid dulu biar tiap test tinggal override kasus gagalnya
         mockDb.kelompok.findUnique.mockResolvedValue(baseKelompok);
         mockDb.hariLibur.findUnique.mockResolvedValue(null);
         mockDb.ruangan.findUnique.mockResolvedValue({ id_ruangan: 1, nama_ruangan: "R.9121" });
@@ -69,7 +72,7 @@ describe("presentasi module", () => {
         mockDb.kelompok.findMany.mockResolvedValue([]);
     });
 
-    it("REQ-43: memblokir jam di luar 07:00-20:00", async () => {
+    it("memblokir jam di luar 07:00-20:00", async () => {
         const token = makeToken({ id_user: 2, role: "DOSEN" });
         const res = await request(app)
             .post("/api/presentasi")
@@ -79,7 +82,7 @@ describe("presentasi module", () => {
         expect(res.body.blockReasons.join(" ")).toContain("07:00 - 20:00");
     });
 
-    it("REQ-44: memblokir tanggal merah", async () => {
+    it("memblokir tanggal merah", async () => {
         const token = makeToken({ id_user: 2, role: "DOSEN" });
         mockDb.hariLibur.findUnique.mockResolvedValue({ tanggal: new Date("2026-12-25T00:00:00Z"), keterangan: "Hari Raya Natal" });
         const res = await request(app)
@@ -90,7 +93,7 @@ describe("presentasi module", () => {
         expect(res.body.message).toContain("Natal");
     });
 
-    it("REQ-45: memblokir tanggal sebelum UTS", async () => {
+    it("memblokir tanggal sebelum UTS", async () => {
         const token = makeToken({ id_user: 2, role: "DOSEN" });
         const res = await request(app)
             .post("/api/presentasi")
@@ -100,7 +103,7 @@ describe("presentasi module", () => {
         expect(res.body.message).toContain("UTS");
     });
 
-    it("REQ-42: memblokir ruangan yang sudah dipakai presentasi lain", async () => {
+    it("memblokir ruangan yang sudah dipakai presentasi lain", async () => {
         const token = makeToken({ id_user: 2, role: "DOSEN" });
         mockDb.jadwalPresentasi.findMany.mockResolvedValueOnce([
             { id_jadwalP: 99, jam_mulai: new Date("1970-01-01T09:00:00Z"), jam_selesai: new Date("1970-01-01T10:30:00Z") }
@@ -113,7 +116,7 @@ describe("presentasi module", () => {
         expect(res.body.message).toContain("Ruangan");
     });
 
-    it("NFR-05 & NFR-06 & REQ-47: tetap mengizinkan penjadwalan jika ada mahasiswa bentrok, memberi jumlah bentrok, dan mengirim notifikasi", async () => {
+    it("tetap mengizinkan penjadwalan jika ada mahasiswa bentrok, memberi jumlah bentrok, dan mengirim notifikasi", async () => {
         const token = makeToken({ id_user: 2, role: "DOSEN" });
         // Mahasiswa 11 punya kuliah Selasa 09:00-11:00
         mockDb.anggotaKelas.findMany.mockResolvedValue([
@@ -138,6 +141,7 @@ describe("presentasi module", () => {
         expect(resCek.body.data.valid).toBe(true);
         expect(resCek.body.data.jumlahMahasiswaBentrok).toBe(1);
 
+        // walaupun ada yg bentrok, jadwal tetep kesimpan & notif terkirim lengkap sm catatannya
         const resCreate = await request(app)
             .post("/api/presentasi")
             .set("Cookie", `token=${token}`)

@@ -14,6 +14,7 @@ export const jadwalRouter = Router();
 
 const HARI_LIST: Hari[] = [Hari.SENIN, Hari.SELASA, Hari.RABU, Hari.KAMIS, Hari.JUMAT];
 
+// helper cari tanggal Senin di minggu yg sama (UTC)
 function getMondayUTC(d: Date): Date {
     const day = d.getUTCDay();
     const diff = day === 0 ? -6 : 1 - day;
@@ -24,14 +25,14 @@ function addDaysUTC(d: Date, days: number): Date {
     return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + days));
 }
 
-// Menambahkan jadwal mengajar baru (Admin atau Dosen pemilik kelas)
+// tambah jadwal mengajar baru (admin atau dosen pemilik kelas)
 jadwalRouter.post("/", authenticate, requireRole("ADMIN", "DOSEN"), async (req, res) => {
     const { id_user, role } = currentUser(req);
     const id_kelas = Number(req.body.id_kelas);
     const id_ruangan = Number(req.body.id_ruangan);
     let hari = typeof req.body.hari === "string" ? req.body.hari.trim().toUpperCase() : "";
 
-    // Jika frontend mengirim tanggal (YYYY-MM-DD), konversi otomatis ke Hari (SENIN..JUMAT)
+    // kalau frontend kirim tanggal (YYYY-MM-DD), konversi otomatis ke Hari (SENIN..JUMAT)
     if (!hari && typeof req.body.tanggal === "string") {
         const dt = parseTanggalUTC(req.body.tanggal);
         if (dt) {
@@ -78,6 +79,7 @@ jadwalRouter.post("/", authenticate, requireRole("ADMIN", "DOSEN"), async (req, 
                 }
             });
 
+            // cek bentrok ruangan, kelas, atau dosen di hari yg sama
             const bentrok = lain.find((b) => waktuBentrok(mulai, selesai, bacaMenit(b.jam_mulai), bacaMenit(b.jam_selesai)));
             if (bentrok) {
                 let sebab = "dosen (sudah mengajar kelas lain)";
@@ -99,7 +101,7 @@ jadwalRouter.post("/", authenticate, requireRole("ADMIN", "DOSEN"), async (req, 
     }
 });
 
-// Mengambil semua jadwal (admin = semua, dosen = matkul yg diajar, mahasiswa = matkul yg diambil)
+// ambil jadwal kuliah sesuai role (admin = semua, dosen = diajar, mhs = diambil)
 jadwalRouter.get("/", authenticate, requireRole("ADMIN", "DOSEN", "MAHASISWA"), async (req, res) => {
     const { id_user, role } = currentUser(req);
 
@@ -130,7 +132,7 @@ jadwalRouter.get("/", authenticate, requireRole("ADMIN", "DOSEN", "MAHASISWA"), 
     res.status(200).json({ status: "success", data: hasil });
 });
 
-// Menghapus jadwal (Admin atau Dosen pemilik kelas)
+// hapus jadwal mengajar (admin atau dosen pemilik kelas)
 jadwalRouter.delete("/:id_jadwal", authenticate, requireRole("ADMIN", "DOSEN"), async (req, res) => {
     const { id_user, role } = currentUser(req);
     const id_jadwal = Number(req.params.id_jadwal);
@@ -156,7 +158,7 @@ jadwalRouter.delete("/:id_jadwal", authenticate, requireRole("ADMIN", "DOSEN"), 
     }
 });
 
-// kegiatan khusus dosen
+// daftar opsi jadwal kelas & ujian buat kegiatan khusus dosen
 jadwalRouter.get("/kegiatan-khusus/opsi", authenticate, requireRole("DOSEN"), async (_req, res) => {
     const periode = await db.periodeAkademik.findFirst({ orderBy: { id_periode: "desc" } });
     const [jadwalKelas, jadwalUjian] = await Promise.all([
@@ -229,6 +231,7 @@ jadwalRouter.get("/kegiatan-khusus", authenticate, requireRole("DOSEN"), async (
     });
 });
 
+// pastiin dosen gak bentrok sm ngajar/kegiatan/presentasi di tanggal itu
 async function cekBentrokDosenPadaTanggal(id_dosen: number, tanggal: Date, mulai: number, selesai: number): Promise<string | null> {
     const hari = tanggalKeHari(tanggal);
     const [periode, libur, kegLain, presLain] = await Promise.all([
@@ -259,6 +262,7 @@ async function cekBentrokDosenPadaTanggal(id_dosen: number, tanggal: Date, mulai
     return null;
 }
 
+// tambah kegiatan khusus dosen (ambil alih kelas atau ngawas ujian)
 jadwalRouter.post("/kegiatan-khusus", authenticate, requireRole("DOSEN"), async (req, res) => {
     const { id_user } = currentUser(req);
     const rawJenis = typeof req.body.jenis === "string" ? req.body.jenis.trim().toUpperCase() : "";
@@ -345,7 +349,7 @@ jadwalRouter.delete("/kegiatan-khusus/:id_kegiatan", authenticate, requireRole("
     res.status(200).json({ status: "success", message: "kegiatan khusus dihapus" });
 });
 
-// timeline jadwal mingguan dosen/mahasiswa
+// timeline jadwal mingguan dosen/mahasiswa (di-clamp di rentang UTS-UAS)
 jadwalRouter.get("/timeline", authenticate, requireRole("DOSEN", "MAHASISWA"), async (req, res) => {
     const { id_user, role } = currentUser(req);
     const periode = await db.periodeAkademik.findFirst({ orderBy: { id_periode: "desc" } });
@@ -392,7 +396,7 @@ jadwalRouter.get("/timeline", authenticate, requireRole("DOSEN", "MAHASISWA"), a
 
     const dateByHari = new Map(days.map((d) => [d.hari, d.tanggal]));
 
-    // Kumpulan event personal (kuliah, ujian, presentasi, kegiatanKhusus)
+    // kumpulin event personal (kuliah, ujian, presentasi, kegiatan khusus)
     type SlotEvent = {
         tipe: "KULIAH" | "UJIAN" | "PRESENTASI" | "KEGIATAN_KHUSUS" | "KONFLIK";
         hari: Hari;
@@ -506,7 +510,7 @@ jadwalRouter.get("/timeline", authenticate, requireRole("DOSEN", "MAHASISWA"), a
             });
         }
     } else {
-        // MAHASISWA
+        // bagian timeline mahasiswa
         const anggotaKelas = await db.anggotaKelas.findMany({
             where: { id_mahasiswa: id_user, kelas: { id_periode: periode.id_periode } },
             select: { id_kelas: true, kelas: { select: { kode_mk: true } } }
@@ -587,7 +591,7 @@ jadwalRouter.get("/timeline", authenticate, requireRole("DOSEN", "MAHASISWA"), a
         }
     }
 
-    // Overlay konflik kelompok
+    // overlay slot bentrok anggota kelompok & dosen pengampu kalau id_kelompok dipilih
     const konflikSlots: { hari: Hari; tanggal: string; jam_mulai: string; jam_selesai: string; jumlahBentrok: number; detail: string[] }[] = [];
     const idKelompokParam = req.query.id_kelompok ? Number(req.query.id_kelompok) : null;
     if (idKelompokParam && Number.isInteger(idKelompokParam) && idKelompokParam > 0) {

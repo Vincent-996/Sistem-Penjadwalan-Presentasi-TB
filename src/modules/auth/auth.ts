@@ -9,7 +9,7 @@ import { authenticate, currentUser, revokeToken } from "./middleware.js";
 export const authRouter = Router();
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Routing POST
+// login & set cookie JWT
 authRouter.post("/login", async (req, res) => {
     const email = typeof req.body.email === "string" ? req.body.email.trim() : "";
     const password = typeof req.body.password === "string" ? req.body.password : "";
@@ -50,18 +50,19 @@ authRouter.post("/login", async (req, res) => {
     }
 });
 
+// revoke token & hapus cookie pas logout
 authRouter.post("/logout", (req, res) => {
     revokeToken(req.cookies?.token, process.env.JWT_SECRET);
     res.clearCookie("token", { httpOnly: true, sameSite: "lax" });
     res.status(200).json({ status: "success", message: "Berhasil logout" });
 });
 
+// ganti password user yg lagi login
 authRouter.post("/change-password", authenticate, async (req, res) => {
     const user_id = currentUser(req).id_user;
     const oldPassword = req.body.oldPass;
     const newPassword = req.body.newPass;
 
-    // Password lama dan baru harus diisi
     if (!oldPassword || !newPassword) {
         res.status(400).json({ status: "error", message: "password lama dan baru harus diisi" });
         return;
@@ -69,26 +70,25 @@ authRouter.post("/change-password", authenticate, async (req, res) => {
 
     const user = await db.user.findUnique({ where: { id_user: user_id } });
 
-    // Jika user tidak terdaftar (deleted user yang masih memiliki session valid)
+    // jaga-jaga kalau akunnya udah dihapus tp cookie masih nempel
     if (!user) {
         res.status(401).json({ status: "error", message: "akun tidak ditemukan" });
         return;
     }
 
-    // Cek validitas password lama
     const validPassword = await compare(oldPassword, user.password_hash);
     if (!validPassword) {
         res.status(401).json({ status: "error", message: "password lama tidak cocok" });
         return;
     }
 
-    // Password baru harus berbeda dari password lama & >= 8 karakter
+    // password baru gak boleh sama kaya yg lama & min 8 karakter
     if (newPassword === oldPassword || newPassword.length < 8) {
         res.status(400).json({ status: "error", message: "password baru harus >= 8 karakter dan berbeda dari password lama." });
         return;
     }
 
-    // hash password baru dan update DB
+    // update hash baru & revoke token lama biar user login ulang
     const newHashedPassword = await hash(newPassword, 10);
     await db.user.update({ where: { id_user: user_id }, data: { password_hash: newHashedPassword, perlu_ganti_password: false } });
     revokeToken(req.cookies?.token, process.env.JWT_SECRET);
@@ -96,7 +96,7 @@ authRouter.post("/change-password", authenticate, async (req, res) => {
     res.status(200).json({ status: "success", message: "Password berhasil diganti, silahkan login kembali." });
 });
 
-// Routing GET  
+// ambil profil user yg lagi login
 authRouter.get("/me", authenticate, async (req, res) => {
     const { id_user } = currentUser(req);
     const user = await db.user.findUnique({

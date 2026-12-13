@@ -25,8 +25,8 @@ const emptyAnggota = document.getElementById("emptyAnggota");
 const anggotaError = document.getElementById("anggotaError");
 
 let data = [];
-let editId = null;
-let anggotaKelasId = null;
+let editId = null; // nyimpen id kelas kalau lagi mode edit
+let anggotaKelasId = null; // id kelas yg panel anggotanya lagi dibuka
 
 function showAlert(element, pesan) {
     element.hidden = false;
@@ -65,6 +65,7 @@ function actionCell(kelas) {
     return cell;
 }
 
+// render seluruh baris kelas di tabel
 function render() {
     tbody.replaceChildren();
 
@@ -96,6 +97,7 @@ function resetForm() {
     formError.hidden = true;
 }
 
+// masuk mode edit (kode_mk dikunci biar gak diubah)
 function mulaiEdit(kelas) {
     editId = kelas.id_kelas;
     pilihMk.value = kelas.kode_mk;
@@ -111,6 +113,7 @@ function mulaiEdit(kelas) {
     formPanel.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+// ambil data matkul, dosen, ruangan, & mahasiswa buat isi dropdown form
 async function muatPilihan() {
     const [resMk, resDosen, resRuang, resMhs] = await Promise.all([
         fetch("/api/matakuliah"),
@@ -153,6 +156,7 @@ async function muatPilihan() {
     }));
 }
 
+// buka panel kelola anggota buat kelas yg dipilih
 async function bukaAnggota(kelas) {
     anggotaKelasId = kelas.id_kelas;
     anggotaTitle.textContent = `Anggota Kelas ${kelas.kode_mk} ${kelas.nama_kelas}`;
@@ -162,6 +166,7 @@ async function bukaAnggota(kelas) {
     anggotaPanel.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+// muat daftar mahasiswa di kelas & pasang tombol keluarkan
 async function loadAnggota() {
     if (!anggotaKelasId) return;
     const res = await fetch(`/api/kelas/${anggotaKelasId}/anggota`);
@@ -207,6 +212,7 @@ document.getElementById("tutupAnggotaBtn").addEventListener("click", () => {
     anggotaKelasId = null;
 });
 
+// tambahin mahasiswa terpilih ke anggota kelas
 document.getElementById("btnTambahAnggota").addEventListener("click", async () => {
     if (!anggotaKelasId) return;
     anggotaError.hidden = true;
@@ -225,6 +231,7 @@ document.getElementById("btnTambahAnggota").addEventListener("click", async () =
     await Promise.all([loadAnggota(), load()]);
 });
 
+// ambil daftar kelas dari backend lalu render tabel
 async function load() {
     listError.hidden = true;
     try {
@@ -241,6 +248,7 @@ async function load() {
     }
 }
 
+// hapus kelas beserta anggota yg nempel di dalamnya
 async function hapus(kelas) {
     const pesan = "Hapus kelas " + kelas.nama_kelas + " (" + kelas.kode_mk + ")?\n\nAnggota kelas ikut dilepas dan tidak dapat dikembalikan.";
     if (!confirm(pesan)) return;
@@ -265,6 +273,7 @@ document.getElementById("tambahBtn").addEventListener("click", () => {
     formPanel.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
+// handle submit tambah atau update kelas
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
     formError.hidden = true;
@@ -282,7 +291,7 @@ form.addEventListener("submit", async (event) => {
     if (editId === null && !kode_mk) { showAlert(formError, "Pilih mata kuliah."); return; }
 
     const sedangEdit = editId !== null;
-    submitBtn.disabled = true;
+    submitBtn.disabled = true; // biar gak spam submit selama request jalan
 
     try {
         const res = await fetch(sedangEdit ? "/api/kelas/" + editId : "/api/kelas", {
@@ -311,6 +320,7 @@ form.addEventListener("submit", async (event) => {
     }
 });
 
+// untuk tombol logout
 document.getElementById("logout").addEventListener("click", async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     location.replace("/login.html");

@@ -6,11 +6,11 @@ import { bacaMenit, keHHMM, keTanggalISO } from "../../utils/time.js";
 
 export const notifikasiRouter = Router();
 
-// Ambil daftar notifikasi terbaru terlebih dahulu & jumlah belum dibaca
+// ambil daftar notif terbaru & hitung jumlah yg blm dibaca
 notifikasiRouter.get("/", authenticate, requireRole("MAHASISWA", "DOSEN"), async (req, res) => {
     const { id_user, role } = currentUser(req);
 
-    // untuk notif mahasiswa
+    // notif mahasiswa diambil dr tabel notifikasi
     if (role === "MAHASISWA") {
         const [items, unreadCount] = await Promise.all([
             db.notifikasi.findMany({
@@ -26,7 +26,7 @@ notifikasiRouter.get("/", authenticate, requireRole("MAHASISWA", "DOSEN"), async
         return;
     }
 
-    // untuk notif dosen
+    // notif dosen diambil dari jadwal presentasi yg blm lewat
     const presentasi = await db.jadwalPresentasi.findMany({
         where: { kelompok: { some: { kelas: { id_dosen: id_user } } } },
         orderBy: [{ tanggal: "asc" }, { jam_mulai: "asc" }],
@@ -59,7 +59,7 @@ notifikasiRouter.get("/", authenticate, requireRole("MAHASISWA", "DOSEN"), async
     res.status(200).json({ status: "success", data: { notifications: reminders, unreadCount } });
 });
 
-// mark as read semua notif yg dibaca
+// tandai notif yg dipilih (atau semua) sebagai udah dibaca
 notifikasiRouter.patch("/baca", authenticate, requireRole("MAHASISWA", "DOSEN"), async (req, res) => {
     const { id_user, role } = currentUser(req);
     const ids = Array.isArray(req.body?.ids) ? req.body.ids.filter((x: unknown) => Number.isInteger(x)) : null;
@@ -91,6 +91,7 @@ notifikasiRouter.patch("/baca", authenticate, requireRole("MAHASISWA", "DOSEN"),
     res.status(200).json({ status: "success", data: { unreadCount } });
 });
 
+// tandai 1 notif mahasiswa sebagai dibaca
 notifikasiRouter.patch("/:id_notifikasi/baca", authenticate, requireRole("MAHASISWA"), async (req, res) => {
     const { id_user } = currentUser(req);
     const id_notifikasi = Number(req.params.id_notifikasi);

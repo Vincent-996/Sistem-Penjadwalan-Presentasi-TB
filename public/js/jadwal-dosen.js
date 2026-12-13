@@ -3,7 +3,7 @@ import { renderTimelineTable } from "./timeline-ui.js";
 import { setupNotifikasi } from "./notifikasi-ui.js";
 
 await ambilUser("DOSEN");
-await setupNotifikasi("notifikasi");
+await setupNotifikasi("notifikasi"); // pasang notif di navbar
 
 const workspace = document.getElementById("jadwalWorkspace");
 const panelKegiatan = document.getElementById("panelKegiatanKhusus");
@@ -58,6 +58,7 @@ function showOk(msg) {
     okBox.hidden = false;
 }
 
+// toggle layout penuh kalau kedua panel samping lagi ketutup
 function updateWorkspaceState() {
     const anyOpen = !panelKegiatan.hidden || !panelKelola.hidden;
     workspace.classList.toggle("is-panel-closed", !anyOpen);
@@ -75,12 +76,14 @@ function closePanels() {
     updateWorkspaceState();
 }
 
+// geser tanggal ISO ke depan/belakang buat navigasi minggu (pakai UTC biar ga kena offset timezone)
 function addDaysISO(iso, days) {
     const [y, m, d] = iso.split("-").map(Number);
     const dt = new Date(Date.UTC(y, m - 1, d + days));
     return dt.toISOString().slice(0, 10);
 }
 
+// ambil data jadwal mingguan dari backend lalu render ke tabel timeline
 async function loadTimeline() {
     const params = new URLSearchParams();
     if (currentWeekStart) params.set("weekStart", currentWeekStart);
@@ -96,6 +99,7 @@ async function loadTimeline() {
     renderTimelineTable(lastTimeline, timelineEls);
 }
 
+// muat semua opsi dropdown, filter kelompok, & daftar jadwal ngajar / kegiatan khusus
 async function loadDosenOptionsAndList() {
     const [resKelas, resRuang, resJadwal, resOpsi, resKeg] = await Promise.all([
         fetch("/api/kelas"),
@@ -130,6 +134,7 @@ async function loadDosenOptionsAndList() {
         }))
     );
 
+    // kumpulin daftar kelompok dari semua kelas yg diampu buat dropdown filter konflik
     const groupOpts = [Object.assign(document.createElement("option"), { value: "", textContent: "Tampilan Umum (Semua Jadwal)" })];
     const kelArrays = await Promise.all(kelasList.map((k) => fetch(`/api/kelompok?id_kelas=${k.id_kelas}`).then((r) => r.json())));
     kelArrays.forEach((kg, idx) => {
@@ -144,6 +149,7 @@ async function loadDosenOptionsAndList() {
     filterKelompok.replaceChildren(...groupOpts);
 
     onboardingCallout.hidden = jadwalList.length > 0;
+    // kalau dosen blm punya jadwal ngajar, bukain panel kelola jadwal otomatis
     if (jadwalList.length === 0) {
         openPanel("kelola");
     }
@@ -182,6 +188,7 @@ async function loadDosenOptionsAndList() {
     renderListKegiatan(kegList);
 }
 
+// render daftar kegiatan khusus (ambil alih kelas / ngawas ujian)
 function renderListKegiatan(kegList) {
     if (!listKegiatanTercatat) return;
     if (kegList.length === 0) {
@@ -218,6 +225,7 @@ function renderListKegiatan(kegList) {
     }));
 }
 
+// ganti isi dropdown antara jadwal kelas atau ujian sesuai radio jenis kegiatan
 function refreshKegiatanOpsi() {
     const jenis = document.querySelector('input[name="jenisKegiatan"]:checked')?.value || "MENGAMBIL_ALIH_KELAS";
     const tanggalWrap = document.getElementById("wrapTanggalKegiatan");
@@ -269,6 +277,7 @@ document.getElementById("btnToggleKegiatan").addEventListener("click", () => {
 document.getElementById("btnBatalKelolaJadwal").addEventListener("click", closePanels);
 document.getElementById("btnBatalKegiatan").addEventListener("click", closePanels);
 
+// simpan jadwal mengajar baru lalu refresh timeline
 document.getElementById("formJadwalMengajar").addEventListener("submit", async (e) => {
     e.preventDefault();
     const res = await fetch("/api/jadwal", {
@@ -288,6 +297,7 @@ document.getElementById("formJadwalMengajar").addEventListener("submit", async (
     await Promise.all([loadDosenOptionsAndList(), loadTimeline()]);
 });
 
+// simpan kegiatan khusus (pengganti kelas atau ngawas ujian)
 document.getElementById("formKegiatanKhusus").addEventListener("submit", async (e) => {
     e.preventDefault();
     const jenis = document.querySelector('input[name="jenisKegiatan"]:checked')?.value;
@@ -306,6 +316,7 @@ document.getElementById("formKegiatanKhusus").addEventListener("submit", async (
     await Promise.all([loadDosenOptionsAndList(), loadTimeline()]);
 });
 
+// untuk tombol logout
 document.getElementById("logout").addEventListener("click", async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     location.replace("/login.html");

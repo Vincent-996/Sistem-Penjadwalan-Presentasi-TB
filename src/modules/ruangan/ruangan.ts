@@ -5,7 +5,7 @@ import { db } from "../../config/db.js";
 
 export const ruanganRouter = Router();
 
-// Routing CRUD
+// ambil semua ruangan urut nama
 ruanganRouter.get("/", authenticate, requireRole("ADMIN", "MAHASISWA", "DOSEN"), async (_req, res) => {
     const data = await db.ruangan.findMany({
         select: { id_ruangan: true, nama_ruangan: true, kapasitas_ruangan: true },
@@ -15,6 +15,7 @@ ruanganRouter.get("/", authenticate, requireRole("ADMIN", "MAHASISWA", "DOSEN"),
     res.status(200).json({ status: "success", data: data });
 });
 
+// tambah ruangan baru & cek nama unik
 ruanganRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
     const nama_ruangan = req.body.nama_ruangan == null ? null : String(req.body.nama_ruangan).trim();
     const kapasitas_ruangan = req.body.kapasitas_ruangan;
@@ -53,6 +54,7 @@ ruanganRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => 
     res.status(201).json({ status: "success", data: data });
 });
 
+// update nama atau kapasitas ruangan
 ruanganRouter.patch("/:id_ruangan", authenticate, requireRole("ADMIN"), async (req, res) => {
     const id_ruangan = Number(req.params.id_ruangan);
     const nama_ruangan = req.body.nama_ruangan == null ? null : String(req.body.nama_ruangan).trim();
@@ -107,6 +109,7 @@ ruanganRouter.patch("/:id_ruangan", authenticate, requireRole("ADMIN"), async (r
     }
 });
 
+// hapus ruangan (ditolak kalau masih dipake jadwal/kelas)
 ruanganRouter.delete("/:id_ruangan", authenticate, requireRole("ADMIN"), async (req, res) => {
     const id_ruangan = Number(req.params.id_ruangan);
 

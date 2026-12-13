@@ -11,6 +11,7 @@ function makeToken(payload: Record<string, unknown>) {
     return jwt.sign(payload, secret, { expiresIn: "1h", jwtid: randomUUID() });
 }
 
+// mock DB & transaksi biar jadwal test jalan terisolasi
 const mockDb = vi.hoisted(() => ({
     kelas: { findUnique: vi.fn(), findMany: vi.fn() },
     ruangan: { findUnique: vi.fn() },
@@ -66,7 +67,7 @@ describe("jadwal module", () => {
         expect(res.status).toBe(403);
     });
 
-    it("REQ-35: timeline membatasi minggu mulai UTS sampai akhir UAS", async () => {
+    it("timeline membatasi minggu mulai UTS sampai akhir UAS", async () => {
         const token = makeToken({ id_user: 2, role: "DOSEN" });
         mockDb.periodeAkademik.findFirst.mockResolvedValue({
             id_periode: 1, tahun_ajaran: "2026/2027", semester: "GANJIL",
@@ -112,6 +113,7 @@ describe("jadwal module", () => {
         expect(resConflict.status).toBe(409);
         expect(resConflict.body.message).toContain("dosen");
 
+        // jam nempel persis (10:00) harusnya gak diitung bentrok
         mockDb.jadwal.create.mockResolvedValue({ id_jadwal: 11 });
         const resAdjacent = await request(app)
             .post("/api/jadwal")
@@ -150,7 +152,7 @@ describe("jadwal module", () => {
         expect(res.body.message).toContain("jadwal mengajar");
     });
 
-    it("SRS 4.5: timeline mahasiswa dengan filter id_kelompok ikut menandai jadwal dosen pengampu", async () => {
+    it("timeline mahasiswa dengan filter id_kelompok ikut menandai jadwal dosen pengampu", async () => {
         const token = makeToken({ id_user: 7, role: "MAHASISWA" });
         mockDb.periodeAkademik.findFirst.mockResolvedValue({
             id_periode: 1, tahun_ajaran: "2026/2027", semester: "GANJIL",
@@ -160,8 +162,8 @@ describe("jadwal module", () => {
         mockDb.hariLibur.findMany.mockResolvedValue([]);
         mockDb.anggotaKelas.findMany.mockResolvedValue([]);
         mockDb.jadwal.findMany
-            .mockResolvedValueOnce([]) // student events
-            .mockResolvedValueOnce([   // lecturer schedule for konflikSlots
+            .mockResolvedValueOnce([]) 
+            .mockResolvedValueOnce([ 
                 {
                     hari: "SENIN",
                     jam_mulai: new Date("1970-01-01T08:00:00Z"),

@@ -11,6 +11,7 @@ function makeToken(payload: Record<string, unknown>) {
     return jwt.sign(payload, secret, { expiresIn: "1h", jwtid: randomUUID() });
 }
 
+// mock DB & transaksi biar test akademik jalan tanpa database
 const mockDb = vi.hoisted(() => ({
     periodeAkademik: { findMany: vi.fn(), findUnique: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn() },
     jadwalUjian: { findMany: vi.fn(), create: vi.fn(), delete: vi.fn() },
@@ -49,7 +50,7 @@ describe("akademik module", () => {
             .set("Cookie", `token=${token}`)
             .send({ tahun_ajaran: "2026/2027", semester: "GANJIL", tgl_mulai_uts: "2026-10-19", tgl_selesai_uas: "2027-01-15" });
         expect(res.status).toBe(201);
-        expect(res.body.data.tgl_mulai_uts).toBe("2026-10-19");
+        expect(res.body.data.tgl_mulai_uts).toBe("2026-10-19"); // date DB harus diformat balik ke YYYY-MM-DD
     });
 
     it("menolak jadwal ujian di luar 07:00-20:00", async () => {
@@ -77,6 +78,7 @@ describe("akademik module", () => {
         expect(res.status).toBe(409);
     });
 
+    // tes tambah sekaligus hapus hari libur dalam satu alur
     it("admin menambah dan menghapus hari libur nasional", async () => {
         const token = makeToken({ id_user: 1, role: "ADMIN" });
         mockDb.hariLibur.create.mockResolvedValue({ tanggal: new Date("2026-12-25T00:00:00Z"), keterangan: "Natal" });

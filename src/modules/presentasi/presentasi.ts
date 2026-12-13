@@ -19,6 +19,7 @@ interface KonflikResult {
     dosenKonflik: string[];
 }
 
+// cek syarat wajib (hard block) & bentrok dosen/mahasiswa (warning aja)
 async function cekKonflikPresentasi(
     client: Prisma.TransactionClient | typeof db,
     params: {
@@ -122,7 +123,7 @@ async function cekKonflikPresentasi(
         if (bp) blockReasons.push(`Ruangan sudah dipakai presentasi lain (${keHHMM(bacaMenit(bp.jam_mulai))}-${keHHMM(bacaMenit(bp.jam_selesai))})`);
     }
 
-    // Cek konflik jadwal Dosen
+    // cek bentrok jadwal dosen
     const [dosenKuliah, dosenKegiatan, dosenPres] = await Promise.all([
         hari ? client.jadwal.findMany({
             where: { hari, kelas: { id_dosen: params.id_dosen, id_periode: periode.id_periode } },
@@ -154,6 +155,7 @@ async function cekKonflikPresentasi(
         }
     }
 
+    // cek bentrok anggota kelompok (kuliah, ujian, & presentasi lain)
     const memberIds = kelompok.anggotaKelompok.map((a) => a.id_mahasiswa);
     if (memberIds.length > 0) {
         const [mhsKelas, mhsPresLain] = await Promise.all([
@@ -233,6 +235,7 @@ async function cekKonflikPresentasi(
     };
 }
 
+// cek presentasi udah lewat pakai waktu WIB (UTC+7)
 function isPastPresentation(tanggal: Date, jamSelesai: Date): boolean {
     const endMins = bacaMenit(jamSelesai);
     const endDt = new Date(Date.UTC(tanggal.getUTCFullYear(), tanggal.getUTCMonth(), tanggal.getUTCDate(), Math.floor(endMins / 60), endMins % 60));
@@ -240,6 +243,7 @@ function isPastPresentation(tanggal: Date, jamSelesai: Date): boolean {
     return endDt.getTime() <= nowWib.getTime();
 }
 
+// endpoint preview cek konflik sebelum dosen submit jadwal
 presentasiRouter.get("/cek-konflik", authenticate, requireRole("DOSEN"), async (req, res) => {
     const { id_user } = currentUser(req);
     const id_kelompok = Number(req.query.id_kelompok);
@@ -273,7 +277,7 @@ presentasiRouter.get("/cek-konflik", authenticate, requireRole("DOSEN"), async (
     });
 });
 
-// Daftar presentasi (Dosen = kelas diajar, Mahasiswa = kelompok diikuti, Admin = all)
+// ambil daftar presentasi (dosen = kelas diajar, mhs = kelompok diikuti, admin = semua)
 presentasiRouter.get("/", authenticate, requireRole("ADMIN", "DOSEN", "MAHASISWA"), async (req, res) => {
     const { id_user, role } = currentUser(req);
 
@@ -332,7 +336,7 @@ presentasiRouter.get("/", authenticate, requireRole("ADMIN", "DOSEN", "MAHASISWA
     res.status(200).json({ status: "success", data });
 });
 
-// Dosen menjadwalkan presentasi & mengirim notifikasi otomatis ke anggota kelompok
+// jadwalkan presentasi baru & kirim notif ke semua anggota kelompok
 presentasiRouter.post("/", authenticate, requireRole("DOSEN"), async (req, res) => {
     const { id_user } = currentUser(req);
     const id_kelompok = Number(req.body.id_kelompok);
@@ -408,7 +412,7 @@ presentasiRouter.post("/", authenticate, requireRole("DOSEN"), async (req, res) 
     }
 });
 
-// Dosen mengubah jadwal presentasi
+// ubah jadwal presentasi & kirim notif perubahan
 presentasiRouter.patch("/:id_jadwalP", authenticate, requireRole("DOSEN"), async (req, res) => {
     const { id_user } = currentUser(req);
     const id_jadwalP = Number(req.params.id_jadwalP);
@@ -495,7 +499,7 @@ presentasiRouter.patch("/:id_jadwalP", authenticate, requireRole("DOSEN"), async
     }
 });
 
-// Dosen membatalkan jadwal presentasi
+// batalin jadwal presentasi, lepas link di kelompok, & kirim notif pembatalan
 presentasiRouter.delete("/:id_jadwalP", authenticate, requireRole("DOSEN"), async (req, res) => {
     const { id_user } = currentUser(req);
     const id_jadwalP = Number(req.params.id_jadwalP);

@@ -8,7 +8,7 @@ import { JAM_BUKA, JAM_TUTUP, bacaMenit, keHHMM, keMenit, keTanggalISO, keWaktu,
 
 export const akademikRouter = Router();
 
-// CRUD periode akademik
+// ambil daftar periode akademik (terbaru di atas)
 akademikRouter.get("/periode", authenticate, requireRole("ADMIN", "DOSEN", "MAHASISWA"), async (_req, res) => {
     const data = await db.periodeAkademik.findMany({
         orderBy: { id_periode: "desc" }
@@ -23,6 +23,7 @@ akademikRouter.get("/periode", authenticate, requireRole("ADMIN", "DOSEN", "MAHA
     });
 });
 
+// bikin periode akademik baru
 akademikRouter.post("/periode", authenticate, requireRole("ADMIN"), async (req, res) => {
     const tahun_ajaran = typeof req.body.tahun_ajaran === "string" ? req.body.tahun_ajaran.trim() : "";
     const semester = typeof req.body.semester === "string" ? req.body.semester.trim().toUpperCase() : "";
@@ -63,6 +64,7 @@ akademikRouter.post("/periode", authenticate, requireRole("ADMIN"), async (req, 
     }
 });
 
+// update periode akademik (isi yg berubah aja)
 akademikRouter.patch("/periode/:id_periode", authenticate, requireRole("ADMIN"), async (req, res) => {
     const id_periode = Number(req.params.id_periode);
     if (!Number.isInteger(id_periode) || id_periode <= 0) {
@@ -112,6 +114,7 @@ akademikRouter.patch("/periode/:id_periode", authenticate, requireRole("ADMIN"),
     }
 });
 
+// list jadwal ujian dengan filter opsional kode_mk & jenis
 akademikRouter.get("/ujian", authenticate, requireRole("ADMIN", "DOSEN", "MAHASISWA"), async (req, res) => {
     const kode_mk = typeof req.query.kode_mk === "string" ? req.query.kode_mk.trim() : undefined;
     const jenis = typeof req.query.jenis === "string" ? req.query.jenis.trim().toUpperCase() : undefined;
@@ -141,6 +144,7 @@ akademikRouter.get("/ujian", authenticate, requireRole("ADMIN", "DOSEN", "MAHASI
     });
 });
 
+// tambah jadwal ujian & cek bentrok ruangan sama ujian/presentasi lain
 akademikRouter.post("/ujian", authenticate, requireRole("ADMIN"), async (req, res) => {
     const kode_mk = typeof req.body.kode_mk === "string" ? req.body.kode_mk.trim() : "";
     const jenis = typeof req.body.jenis === "string" ? req.body.jenis.trim().toUpperCase() : "";
@@ -191,6 +195,7 @@ akademikRouter.post("/ujian", authenticate, requireRole("ADMIN"), async (req, re
     }
 });
 
+// hapus jadwal ujian
 akademikRouter.delete("/ujian/:id_jadwal_ujian", authenticate, requireRole("ADMIN"), async (req, res) => {
     const id_jadwal_ujian = Number(req.params.id_jadwal_ujian);
     if (!Number.isInteger(id_jadwal_ujian) || id_jadwal_ujian <= 0) {
@@ -207,6 +212,7 @@ akademikRouter.delete("/ujian/:id_jadwal_ujian", authenticate, requireRole("ADMI
     }
 });
 
+// CRUD hari libur nasional
 akademikRouter.get("/libur", authenticate, requireRole("ADMIN", "DOSEN", "MAHASISWA"), async (_req, res) => {
     const data = await db.hariLibur.findMany({ orderBy: { tanggal: "asc" } });
     res.status(200).json({
@@ -255,6 +261,7 @@ akademikRouter.get("/tugas-besar", authenticate, requireRole("ADMIN", "DOSEN", "
     res.status(200).json({ status: "success", data });
 });
 
+// set atau update judul tugas besar per matkul di periode aktif
 akademikRouter.put("/tugas-besar", authenticate, requireRole("ADMIN", "DOSEN"), async (req, res) => {
     const kode_mk = typeof req.body.kode_mk === "string" ? req.body.kode_mk.trim() : "";
     const judul = typeof req.body.judul === "string" ? req.body.judul.trim() : null;

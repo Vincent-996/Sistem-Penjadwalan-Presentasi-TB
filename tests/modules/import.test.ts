@@ -12,6 +12,7 @@ function makeToken(payload: Record<string, unknown>) {
     return jwt.sign(payload, secret, { expiresIn: "1h", jwtid: randomUUID() });
 }
 
+// mock DB & transaksi biar import test gak nyentuh database asli
 const mockDb = vi.hoisted(() => ({
     user: { findMany: vi.fn(), create: vi.fn() },
     dosen: { findMany: vi.fn(), findFirst: vi.fn(), findUnique: vi.fn() },
@@ -35,6 +36,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use("/api/import", importRouter);
 
+// bikin file .xlsx dummy di memory buat dites upload
 function makeXlsxBuffer(rows: unknown[][]): Buffer {
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -62,7 +64,7 @@ describe("import module", () => {
         expect(res.body.message).toContain("Format Tidak Sesuai");
     });
 
-    it("REQ-15: mengimpor data dosen valid dari file .xlsx", async () => {
+    it("mengimpor data dosen valid dari file .xlsx", async () => {
         const token = makeToken({ id_user: 1, role: "ADMIN" });
         mockDb.user.findMany.mockResolvedValue([]);
         mockDb.dosen.findMany.mockResolvedValue([]);
@@ -81,7 +83,7 @@ describe("import module", () => {
         expect(res.body.jumlah).toBe(1);
     });
 
-    it("REQ-23: mengimpor jadwal ujian valid dari file .xlsx", async () => {
+    it("mengimpor jadwal ujian valid dari file .xlsx", async () => {
         const token = makeToken({ id_user: 1, role: "ADMIN" });
         mockDb.matakuliah.findUnique.mockResolvedValue({ kode_mk: "AIF233" });
         mockDb.ruangan.findUnique.mockResolvedValue({ id_ruangan: 1 });

@@ -22,8 +22,8 @@ const cari = document.getElementById("cari");
 let data = [];
 let halaman = 1;
 let kataCari = "";
-let editId = null;
-const terpilih = new Set();
+let editId = null; // null = mode tambah, isi id = mode edit
+const terpilih = new Set(); // nyimpen id ruangan yg dicentang buat hapus massal
 
 function showAlert(element, message) {
     element.hidden = false;
@@ -36,6 +36,7 @@ function createCell(teks) {
     return cell;
 }
 
+// filter ruangan sesuai keyword pencarian
 function visibleRows() {
     if (!kataCari) return data;
     return data.filter((ruangan) =>
@@ -98,6 +99,7 @@ function actionCell(ruangan) {
     return cell;
 }
 
+// render tabel ruangan per halaman & sinkronin tombol hapus / checkbox
 function render() {
     const total = Math.max(1, Math.ceil(visibleRows().length / PER_HALAMAN));
     halaman = Math.min(halaman, total);
@@ -136,6 +138,7 @@ function resetForm() {
     formError.hidden = true;
 }
 
+// isi form dengan data ruangan yg mau diedit lalu scroll ke panel form
 function startEdit(ruangan) {
     editId = ruangan.id_ruangan;
     namaInput.value = ruangan.nama_ruangan;
@@ -148,6 +151,7 @@ function startEdit(ruangan) {
     namaInput.focus({ preventScroll: true });
 }
 
+// ambil daftar ruangan dari backend lalu refresh tabel
 async function load() {
     listError.hidden = true;
     try {
@@ -165,6 +169,7 @@ async function load() {
     }
 }
 
+// hapus ruangan yg dicentang satu-satu
 async function deleteSelected() {
     const daftarId = [...terpilih];
     const pesan = `Hapus ${daftarId.length} ruangan terpilih?\n\nRuangan yang sudah dipakai jadwal tidak dapat dihapus, dan kelas yang memakainya akan kehilangan ruangan.`;
@@ -181,7 +186,7 @@ async function deleteSelected() {
             if (!res.ok) throw new Error(json.message);
         }
 
-        if (editId !== null && terpilih.has(editId)) resetForm();
+        if (editId !== null && terpilih.has(editId)) resetForm(); // reset form kalau ruangan yg lagi diedit ikut kehapus
         await load();
     } catch (error) {
         showAlert(listError, error.message || "Gagal menghapus ruangan.");
@@ -189,6 +194,7 @@ async function deleteSelected() {
     }
 }
 
+// update Set terpilih pas checkbox baris dicentang
 tbody.addEventListener("change", (event) => {
     if (event.target.type !== "checkbox") return;
 
@@ -204,6 +210,7 @@ tbody.addEventListener("change", (event) => {
         && baris.every((ruangan) => terpilih.has(ruangan.id_ruangan));
 });
 
+// centang atau batalin semua baris di halaman aktif
 pilihHalaman.addEventListener("change", () => {
     for (const ruangan of pageRows()) {
         if (pilihHalaman.checked) terpilih.add(ruangan.id_ruangan);
@@ -226,6 +233,7 @@ document.getElementById("tambahBtn").addEventListener("click", () => {
     namaInput.focus({ preventScroll: true });
 });
 
+// handle submit tambah atau edit ruangan
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
     formError.hidden = true;
@@ -248,7 +256,7 @@ form.addEventListener("submit", async (event) => {
         ? { nama_ruangan: nama, ...(kapasitas ? { kapasitas_ruangan: Number(kapasitas) } : {}) }
         : { nama_ruangan: nama, ...(kapasitas ? { kapasitas_ruangan: Number(kapasitas) } : {}) };
 
-    submitBtn.disabled = true;
+    submitBtn.disabled = true; // biar gak spam submit selama request jalan
     try {
         const res = await fetch(
             sedangEdit ? `/api/ruangan/${editId}` : "/api/ruangan",
@@ -278,6 +286,7 @@ form.addEventListener("submit", async (event) => {
     }
 });
 
+// untuk tombol logout
 document.getElementById("logout").addEventListener("click", async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     location.replace("/login.html");

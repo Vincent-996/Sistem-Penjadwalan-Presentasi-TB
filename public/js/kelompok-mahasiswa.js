@@ -2,7 +2,7 @@ import { ambilUser } from "./guard.js";
 import { setupNotifikasi } from "./notifikasi-ui.js";
 
 const user = await ambilUser("MAHASISWA");
-await setupNotifikasi("notifikasi");
+await setupNotifikasi("notifikasi"); // pasang notif di navbar
 
 const selectKelas = document.getElementById("selectKelas");
 const badgeKelompokSaya = document.getElementById("badgeKelompokSaya");
@@ -28,6 +28,7 @@ function showOk(msg) {
     okBox.hidden = false;
 }
 
+// ambil daftar kelas yg diikutin mahasiswa buat dropdown
 async function loadKelas() {
     const res = await fetch("/api/kelas");
     if (res.status === 401) { location.replace("/login.html"); return; }
@@ -48,6 +49,7 @@ async function loadKelas() {
     await loadDetail();
 }
 
+// muat slot kelompok & daftar anggota sesuai kelas yg dipilih
 async function loadDetail() {
     const id_kelas = Number(selectKelas.value);
     if (!id_kelas) return;
@@ -101,6 +103,7 @@ async function loadDetail() {
             </div>
         `;
 
+        // tombol keluar atau gabung kelompok sesuai status keanggotaan
         const actionDiv = document.createElement("div");
         if (isMember) {
             const leaveBtn = document.createElement("button");
@@ -130,7 +133,7 @@ async function loadDetail() {
                     body: JSON.stringify({ konfirmasi: false })
                 });
                 const j = await r.json();
-                if (j.status === "confirm_needed") {
+                if (j.status === "confirm_needed") { // udah punya kelompok lain, minta konfirmasi pindah dulu
                     if (!confirm(j.message)) return;
                     const r2 = await fetch(`/api/kelompok/${k.id_kelompok}/gabung`, {
                         method: "POST",
@@ -166,6 +169,7 @@ async function loadDetail() {
 
 selectKelas.addEventListener("change", loadDetail);
 
+// untuk tombol logout
 document.getElementById("logout").addEventListener("click", async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     location.replace("/login.html");

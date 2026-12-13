@@ -1,7 +1,9 @@
+// pasang badge notif di navbar & modal daftar notifikasi pas diklik
 export async function setupNotifikasi(btnId = "notifikasi") {
     const btn = document.getElementById(btnId);
     if (!btn) return;
 
+    // ambil jumlah notif unread terbaru buat update angka di badge
     async function refreshBadge() {
         try {
             const res = await fetch("/api/notifikasi");
@@ -32,6 +34,7 @@ export async function setupNotifikasi(btnId = "notifikasi") {
             if (numEl) { numEl.textContent = "0"; numEl.hidden = true; }
         }
 
+        // tutup modal lama kalau masih kebuka sebelum bikin yg baru
         const existing = document.getElementById("notifModalOverlay");
         if (existing) existing.remove();
 
@@ -94,13 +97,14 @@ export async function setupNotifikasi(btnId = "notifikasi") {
 
         panel.append(header, list);
         overlay.append(panel);
-        overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.remove(); });
+        overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.remove(); }); // klik area gelap buat nutup modal
         document.body.append(overlay);
     });
 
     return { refreshBadge };
 }
 
+// escape karakter HTML biar teks notif aman dr XSS
 function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 }

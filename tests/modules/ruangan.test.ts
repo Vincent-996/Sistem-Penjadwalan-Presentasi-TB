@@ -10,6 +10,7 @@ function makeToken(payload: Record<string, unknown>) {
     return jwt.sign(payload, secret, { expiresIn: "1h" });
 }
 
+// mock model ruangan biar test CRUD jalan tanpa DB
 const mockDb = vi.hoisted(() => ({
     ruangan: {
         findUnique: vi.fn(),
@@ -27,6 +28,7 @@ vi.mock("../../src/config/db.js", () => ({
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
+// mount di "/" dan "/api/ruangan" karena test case manggil dua-duanya
 app.use(ruanganRouter);
 app.use("/api/ruangan", ruanganRouter);
 
@@ -216,7 +218,7 @@ describe("delete /:id_ruangan", () => {
         process.env.JWT_SECRET = secret;
     });
 
-    it("mengedit ruangan valid", async () => {
+    it("menghapus ruangan valid", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
         mockDb.ruangan.findUnique.mockResolvedValue({
             id_ruangan: 1, nama_ruangan: "Hall", kapasitas_ruangan: 10

@@ -6,6 +6,7 @@ import { bacaMenit, keHHMM, keTanggalISO } from "../../utils/time.js";
 
 export const dashboardRouter = Router();
 
+// cek apakah jadwal presentasi udah lewat pakai waktu WIB (UTC+7)
 function isPastPresentation(tanggal: Date, jamSelesai: Date): boolean {
     const endMins = bacaMenit(jamSelesai);
     const endDt = new Date(Date.UTC(tanggal.getUTCFullYear(), tanggal.getUTCMonth(), tanggal.getUTCDate(), Math.floor(endMins / 60), endMins % 60));
@@ -13,7 +14,7 @@ function isPastPresentation(tanggal: Date, jamSelesai: Date): boolean {
     return endDt.getTime() <= nowWib.getTime();
 }
 
-// ambil statistik jumlah records di database
+// ambil statistik count & periode aktif buat dashboard admin
 dashboardRouter.get("/admin", authenticate, requireRole("ADMIN"), async (_req, res) => {
     const [dosen, mahasiswa, matakuliah, ruangan, periode] = await Promise.all([
         db.dosen.count(),
@@ -26,7 +27,7 @@ dashboardRouter.get("/admin", authenticate, requireRole("ADMIN"), async (_req, r
     res.status(200).json({ status: "success", data: { dosen, mahasiswa, matakuliah, ruangan, periode } });
 });
 
-// ambil semua kelas, periode, jadwal mengajar, dan presentasi yg diajar dosen
+// ambil kelas, jadwal ngajar, & presentasi buat dashboard dosen
 dashboardRouter.get("/dosen", authenticate, requireRole("DOSEN"), async (req, res) => {
     const { id_user } = currentUser(req);
     const [periode, kelas, jadwalMengajar, presentasiRows] = await Promise.all([
@@ -102,7 +103,7 @@ dashboardRouter.get("/dosen", authenticate, requireRole("DOSEN"), async (req, re
     });
 });
 
-// ambil semua kelas, periode, presentasi, dan notif unread mahasiswa
+// ambil kelas, jadwal presentasi, & notif unread buat dashboard mahasiswa
 dashboardRouter.get("/mahasiswa", authenticate, requireRole("MAHASISWA"), async (req, res) => {
     const { id_user } = currentUser(req);
     const [periode, kelas, presentasiRows, unreadNotifikasi] = await Promise.all([

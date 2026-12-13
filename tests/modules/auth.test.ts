@@ -7,10 +7,12 @@ import { randomUUID } from "node:crypto";
 import cookieParser from "cookie-parser";
 
 const secret = "test-jwt-secret";
+// helper bikin cookie JWT dummy buat simulasi session
 function makeToken(payload: Record<string, unknown>) {
     return jwt.sign(payload, secret, { expiresIn: "1h", jwtid: randomUUID() });
 }
 
+// mock prisma client biar test jalan tanpa koneksi DB beneran
 const mockDb = vi.hoisted(() => ({
     user: {
         findUnique: vi.fn(),
@@ -38,7 +40,7 @@ describe("post /login", () => {
         mockDb.user.findUnique.mockImplementation(async () => {
             return {
                 role: "MAHASISWA",
-                password_hash: "$2a$10$OIdzvYBe/6IRIc231DR/WOq0q5jqVj9EQu5wtW3cBDQJg.YycyUaS",
+                password_hash: "$2a$10$OIdzvYBe/6IRIc231DR/WOq0q5jqVj9EQu5wtW3cBDQJg.YycyUaS", // hash bcrypt dari "password"
                 perlu_ganti_password: false
             };
         });
@@ -115,7 +117,7 @@ describe("post /logout", () => {
         process.env.JWT_SECRET = secret;
     });
 
-    it("logout membatalkan token agar tidak bisa dipakai lagi (NFR-17)", async () => {
+    it("logout membatalkan token agar tidak bisa dipakai lagi", async () => {
         const token = makeToken({ id_user: 1, role: "MAHASISWA"});
 
         const res = await request(app)
@@ -124,6 +126,7 @@ describe("post /logout", () => {
         
         expect(res.status).toBe(200);
 
+        // pastiin token yg udah logout ditolak pas dipake lagi
         const resAfter = await request(app)
             .get("/me")
             .set("Cookie", `token=${token}`);

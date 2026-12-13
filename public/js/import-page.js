@@ -16,6 +16,7 @@ const dlCsv = document.getElementById("dlCsv");
 
 let templates = {};
 
+// update link template & info kolom wajib/opsional sesuai kategori
 function updateFormatInfo() {
     const kat = kategoriEl.value;
     dlXlsx.href = `/api/import/template/${kat}`;
@@ -27,6 +28,7 @@ function updateFormatInfo() {
     formatDetail.textContent = `Kolom: ${cols.join(", ")}. ${tpl.deskripsi}`;
 }
 
+// ambil daftar template kolom dari backend pas halaman dibuka
 try {
     const res = await fetch("/api/import/templates");
     if (res.ok) {
@@ -42,11 +44,13 @@ kategoriEl.addEventListener("change", () => {
     updateFormatInfo();
 });
 
+// handle submit upload file import
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
     errorBox.hidden = true;
     successBox.hidden = true;
 
+    // cek file udah dipilih & ukurannya maksimal 10 MB
     const file = fileInput.files?.[0];
     if (!file) {
         errorBody.textContent = "Pilih berkas Excel (.xlsx/.xls) atau CSV terlebih dahulu.";
@@ -61,7 +65,7 @@ form.addEventListener("submit", async (e) => {
 
     const fd = new FormData();
     fd.append("file", file);
-    submitBtn.disabled = true;
+    submitBtn.disabled = true; // biar gak spam submit selama upload diproses
     submitBtn.textContent = "Memproses...";
 
     try {
@@ -70,6 +74,7 @@ form.addEventListener("submit", async (e) => {
         const json = await res.json();
 
         if (!res.ok) {
+            // tampilin detail error per baris kalau ada (dibatesin 5)
             errorBody.textContent = json.details?.length
                 ? json.details.slice(0, 5).join(" | ")
                 : (json.message || "Format Tidak Sesuai");
@@ -90,6 +95,7 @@ form.addEventListener("submit", async (e) => {
     }
 });
 
+// untuk tombol logout
 document.getElementById("logout").addEventListener("click", async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     location.replace("/login.html");

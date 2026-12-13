@@ -3,6 +3,7 @@ import { renderTimelineTable } from "./timeline-ui.js";
 import { setupNotifikasi } from "./notifikasi-ui.js";
 
 const user = await ambilUser("MAHASISWA");
+// sembunyiin notif kalau mahasiswa blm selesai onboarding pilih kelas
 if (user.mahasiswa?.sudah_pilih_kelas) {
     await setupNotifikasi("notifikasi");
 } else {
@@ -59,11 +60,13 @@ function addDaysISO(iso, days) {
     return dt.toISOString().slice(0, 10);
 }
 
+// ekstrak jam:menit dari string ISO timestamp jadi total menit
 function toMinsFromIsoTime(t) {
     const [h, m] = t.slice(11, 16).split(":").map(Number);
     return h * 60 + m;
 }
 
+// cek bentrok jadwal antar kelas yg dipilih di frontend sebelum disubmit
 function cariBentrokPilihan(idList) {
     for (let i = 0; i < idList.length; i++) {
         for (let j = i + 1; j < idList.length; j++) {
@@ -87,6 +90,7 @@ function cariBentrokPilihan(idList) {
     return null;
 }
 
+// bikin tombol pilihan kelas lengkap sama kuota & jam kuliahnya
 function buatTombolKelas(kelas) {
     const terisi = kelas._count.anggotaKelas;
     const sudahIkut = selectedKelasIds.has(kelas.id_kelas);
@@ -113,6 +117,7 @@ function buatTombolKelas(kelas) {
     return btn;
 }
 
+// bikin kartu per matkul, cuma boleh pilih 1 kelas per kartu & lgsg cek bentrok pas diklik
 function buatKartuMatkul(grup) {
     const card = document.createElement("div");
     card.className = "matkul_card";
@@ -153,6 +158,7 @@ function buatKartuMatkul(grup) {
     return card;
 }
 
+// ambil semua kelas yg tersedia & kelompokkan per mata kuliah
 async function loadKelasSelector() {
     try {
         const resTersedia = await fetch("/api/kelas/tersedia");
@@ -182,6 +188,7 @@ async function loadKelasSelector() {
     }
 }
 
+// isi dropdown filter presentasi kelompok buat cek bentrok di timeline
 async function loadPresentasiFilter() {
     if (!user.mahasiswa.sudah_pilih_kelas) return;
     const res = await fetch("/api/presentasi");
@@ -197,6 +204,7 @@ async function loadPresentasiFilter() {
     );
 }
 
+// ambil timeline jadwal mingguan (cuma jalan kalau udah pilih kelas)
 async function loadTimeline() {
     if (!user.mahasiswa.sudah_pilih_kelas) return;
     const params = new URLSearchParams();
@@ -243,6 +251,7 @@ document.getElementById("btnNextWeek").addEventListener("click", () => {
 
 filterPresentasi.addEventListener("change", loadTimeline);
 
+// validasi bentrok, minta konfirmasi, lalu simpan pilihan kelas permanen
 formJadwal.addEventListener("submit", async (event) => {
     event.preventDefault();
     errorAlert.hidden = true;
@@ -271,9 +280,10 @@ formJadwal.addEventListener("submit", async (event) => {
     }
 
     tampilkanSukses("Jadwal kuliah berhasil disimpan.");
-    setTimeout(() => location.reload(), 500);
+    setTimeout(() => location.reload(), 500); // jeda bentar biar notif sukses kebaca sebelum reload
 });
 
+// untuk tombol logout
 document.getElementById("logout").addEventListener("click", async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     location.replace("/login.html");

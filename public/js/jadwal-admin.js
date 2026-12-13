@@ -26,7 +26,7 @@ const ujianRuangan = document.getElementById("ujianRuangan");
 const liburTanggal = document.getElementById("liburTanggal");
 const liburKet = document.getElementById("liburKet");
 
-let activePeriodeId = null;
+let activePeriodeId = null; // kalau ada periode aktif, form periode masuk mode PATCH
 
 function showErr(msg) {
     okBox.hidden = true;
@@ -47,6 +47,7 @@ function td(text) {
     return el;
 }
 
+// ambil data kelas, matkul, & ruangan buat isi semua dropdown form
 async function loadOptions() {
     const [resKelas, resMk, resRuang] = await Promise.all([
         fetch("/api/kelas"),
@@ -79,6 +80,7 @@ async function loadOptions() {
     }
 }
 
+// ambil periode terbaru & pre-fill ke form periode
 async function loadPeriode() {
     const res = await fetch("/api/akademik/periode");
     const json = await res.json();
@@ -92,6 +94,7 @@ async function loadPeriode() {
     }
 }
 
+// render tabel jadwal kuliah & tombol hapusnya
 async function loadJadwal() {
     const res = await fetch("/api/jadwal");
     const json = await res.json();
@@ -128,6 +131,7 @@ async function loadJadwal() {
     empty.hidden = rows.length !== 0;
 }
 
+// render tabel jadwal ujian (UTS/UAS) & tombol hapusnya
 async function loadUjian() {
     const res = await fetch("/api/akademik/ujian");
     const json = await res.json();
@@ -165,6 +169,7 @@ async function loadUjian() {
     empty.hidden = rows.length !== 0;
 }
 
+// render daftar hari libur nasional & tombol hapusnya
 async function loadLibur() {
     const res = await fetch("/api/akademik/libur");
     const json = await res.json();
@@ -195,6 +200,7 @@ async function loadLibur() {
     empty.hidden = rows.length !== 0;
 }
 
+// simpan atau update periode aktif
 document.getElementById("formPeriode").addEventListener("submit", async (e) => {
     e.preventDefault();
     const body = {
@@ -214,6 +220,7 @@ document.getElementById("formPeriode").addEventListener("submit", async (e) => {
     await loadPeriode();
 });
 
+// buat bikin periode baru
 document.getElementById("btnBuatPeriodeBaru").addEventListener("click", async () => {
     const res = await fetch("/api/akademik/periode", {
         method: "POST",
@@ -231,6 +238,7 @@ document.getElementById("btnBuatPeriodeBaru").addEventListener("click", async ()
     await loadPeriode();
 });
 
+// tambah jadwal kuliah baru
 document.getElementById("formJadwal").addEventListener("submit", async (e) => {
     e.preventDefault();
     const res = await fetch("/api/jadwal", {
@@ -250,6 +258,7 @@ document.getElementById("formJadwal").addEventListener("submit", async (e) => {
     await loadJadwal();
 });
 
+// tambah jadwal ujian baru
 document.getElementById("formUjian").addEventListener("submit", async (e) => {
     e.preventDefault();
     const res = await fetch("/api/akademik/ujian", {
@@ -270,6 +279,7 @@ document.getElementById("formUjian").addEventListener("submit", async (e) => {
     await loadUjian();
 });
 
+// tambah tanggal libur nasional
 document.getElementById("formLibur").addEventListener("submit", async (e) => {
     e.preventDefault();
     const res = await fetch("/api/akademik/libur", {
@@ -287,6 +297,7 @@ document.getElementById("formLibur").addEventListener("submit", async (e) => {
     await loadLibur();
 });
 
+// untuk tombol logout
 document.getElementById("logout").addEventListener("click", async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     location.replace("/login.html");

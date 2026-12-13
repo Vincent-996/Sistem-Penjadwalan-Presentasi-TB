@@ -10,6 +10,7 @@ function makeToken(payload: Record<string, unknown>) {
     return jwt.sign(payload, secret, { expiresIn: "1h" });
 }
 
+// mock tabel user, dosen, & mahasiswa buat test manajemen akun
 const mockDb = vi.hoisted(() => ({
     user: {
         findUnique: vi.fn(),
@@ -293,6 +294,7 @@ describe("get /", () => {
     });
 });
 
+// bulk delete user berdasarkan array ids
 describe("delete /", () => {
     beforeEach(() => {
         vi.clearAllMocks();

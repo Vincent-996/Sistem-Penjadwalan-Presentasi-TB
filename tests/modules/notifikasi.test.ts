@@ -11,6 +11,7 @@ function makeToken(payload: Record<string, unknown>) {
     return jwt.sign(payload, secret, { expiresIn: "1h", jwtid: randomUUID() });
 }
 
+// mock tabel notifikasi & jadwalPresentasi buat test tanpa DB
 const mockDb = vi.hoisted(() => ({
     notifikasi: { findMany: vi.fn(), count: vi.fn(), updateMany: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
     jadwalPresentasi: { findMany: vi.fn(), updateMany: vi.fn() }
@@ -29,7 +30,7 @@ describe("notifikasi module", () => {
         process.env.JWT_SECRET = secret;
     });
 
-    it("REQ-49..51: mengambil notifikasi mahasiswa urutan terbaru + jumlah unread", async () => {
+    it("mengambil notifikasi mahasiswa urutan terbaru + jumlah unread", async () => {
         const token = makeToken({ id_user: 7, role: "MAHASISWA" });
         mockDb.notifikasi.findMany.mockResolvedValue([
             { id_notifikasi: 2, judul: "Baru", pesan: "Pesan 2", status_dibaca: false },
@@ -46,7 +47,7 @@ describe("notifikasi module", () => {
         expect(res.body.data.notifications).toHaveLength(2);
     });
 
-    it("REQ-51: menandai semua notifikasi terbaca menghasilkan unreadCount 0", async () => {
+    it("menandai semua notifikasi terbaca menghasilkan unreadCount 0", async () => {
         const token = makeToken({ id_user: 7, role: "MAHASISWA" });
         mockDb.notifikasi.updateMany.mockResolvedValue({ count: 1 });
         mockDb.notifikasi.count.mockResolvedValue(0);
@@ -60,6 +61,7 @@ describe("notifikasi module", () => {
         expect(res.body.data.unreadCount).toBe(0);
     });
 
+    // notif dosen gak disimpan di tabel notifikasi, tp dihitung dari jadwalPresentasi.dibaca_dosen
     it("dosen melihat unreadCount dari dibaca_dosen dan dapat menandai terbaca via PATCH /baca", async () => {
         const token = makeToken({ id_user: 2, role: "DOSEN" });
         const futureDate = new Date("2099-12-20T00:00:00Z");

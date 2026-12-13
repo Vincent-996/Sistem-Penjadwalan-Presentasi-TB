@@ -28,9 +28,10 @@ let dosenList = [];
 let ruanganList = [];
 let halaman = 1;
 let kataCari = "";
-let editKode = null;
-const terpilih = new Set();
+let editKode = null; // kode_mk yg lagi diedit, null berarti tambah baru
+const terpilih = new Set(); // nyimpen kode_mk yg dicentang buat hapus massal
 
+// ambil list dosen & ruangan buat dropdown pas bikin kelas otomatis
 async function muatDosenDanRuangan() {
     try {
         const [rD, rR] = await Promise.all([fetch("/api/user?role=DOSEN"), fetch("/api/ruangan")]);
@@ -39,6 +40,7 @@ async function muatDosenDanRuangan() {
     } catch { } // ignore
 }
 
+// generate baris input kelas otomatis pas nambah matkul baru (maks 10)
 function renderKelasInputs() {
     const count = Number(banyakKelasInput.value || 0);
     kelasContainer.replaceChildren();
@@ -79,6 +81,7 @@ function createCell(teks) {
     return cell;
 }
 
+// filter matkul berdasarkan nama atau kode
 function visibleRows() {
     if (!kataCari) return data;
     return data.filter((mataKuliah) =>
@@ -153,6 +156,7 @@ function actionCell(mataKuliah) {
     return cell;
 }
 
+// render tabel matkul per halaman & sinkronin checkbox / hapus
 function render() {
     const hasilCari = visibleRows();
     const total = Math.max(1, Math.ceil(hasilCari.length / PER_HALAMAN));
@@ -199,6 +203,7 @@ function resetForm() {
     formError.hidden = true;
 }
 
+// isi form buat mode edit (kode_mk readonly & generate kelas disembunyiin)
 function startEdit(mataKuliah) {
     editKode = mataKuliah.kode_mk;
     kodeMkInput.value = mataKuliah.kode_mk;
@@ -215,6 +220,7 @@ function startEdit(mataKuliah) {
     namaMkInput.focus({ preventScroll: true });
 }
 
+// ambil daftar matkul dari backend lalu refresh tabel
 async function load() {
     listError.hidden = true;
     try {
@@ -232,6 +238,7 @@ async function load() {
     }
 }
 
+// hapus matkul yg dicentang satu-satu
 async function deleteSelected() {
     const daftarKode = [...terpilih];
     const pesan = `Hapus ${daftarKode.length} mata kuliah terpilih?\n\nSeluruh kelas dan jadwal ujian milik mata kuliah tersebut ikut terhapus dan tidak dapat dikembalikan.`;
@@ -250,7 +257,7 @@ async function deleteSelected() {
             if (!res.ok) throw new Error(json.message);
         }
 
-        if (editKode !== null && terpilih.has(editKode)) resetForm();
+        if (editKode !== null && terpilih.has(editKode)) resetForm(); // reset form kalau matkul yg lagi diedit ikut kehapus
         await load();
     } catch (error) {
         showAlert(listError, error.message || "Gagal menghapus mata kuliah.");
@@ -258,6 +265,7 @@ async function deleteSelected() {
     }
 }
 
+// update Set terpilih pas checkbox baris dicentang
 tbody.addEventListener("change", (event) => {
     if (event.target.type !== "checkbox") return;
 
@@ -273,6 +281,7 @@ tbody.addEventListener("change", (event) => {
         && baris.every((mataKuliah) => terpilih.has(mataKuliah.kode_mk));
 });
 
+// centang atau batalin semua baris di halaman aktif
 pilihHalaman.addEventListener("change", () => {
     for (const mataKuliah of pageRows(visibleRows())) {
         if (pilihHalaman.checked) terpilih.add(mataKuliah.kode_mk);
@@ -295,6 +304,7 @@ document.getElementById("tambahBtn").addEventListener("click", () => {
     kodeMkInput.focus({ preventScroll: true });
 });
 
+// handle submit tambah atau edit mata kuliah
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
     formError.hidden = true;
@@ -322,6 +332,7 @@ form.addEventListener("submit", async (event) => {
         ? { nama_mk: nama, sks }
         : { kode_mk: kode, nama_mk: nama, sks };
 
+    // sekalian kirim daftar kelas awal kalau user isi banyak kelas
     if (!sedangEdit && kelasContainer.children.length > 0) {
         payload.kelas_list = [...kelasContainer.children].map((row) => ({
             nama_kelas: row.querySelector(".inp-nama-kelas").value.trim(),
@@ -331,7 +342,7 @@ form.addEventListener("submit", async (event) => {
         }));
     }
 
-    submitBtn.disabled = true;
+    submitBtn.disabled = true; // biar gak spam submit selama request jalan
     try {
         const res = await fetch(
             sedangEdit ? `/api/matakuliah/${encodeURIComponent(editKode)}` : "/api/matakuliah",
@@ -363,6 +374,7 @@ form.addEventListener("submit", async (event) => {
     }
 });
 
+// untuk tombol logout
 document.getElementById("logout").addEventListener("click", async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     location.replace("/login.html");

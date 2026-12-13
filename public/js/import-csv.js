@@ -6,11 +6,13 @@ const pageCategory = {
     "kelas.html": "kelas"
 };
 
+// deteksi kategori default dari halaman yg lagi dibuka
 function detectCategory() {
     const file = location.pathname.split("/").pop() || "";
     return pageCategory[file] || "matakuliah";
 }
 
+// bikin dan tampilkan modal popup untuk import Excel / CSV
 export function identifyCSV(forcedCategory) {
     const defaultCat = typeof forcedCategory === "string" ? forcedCategory : detectCategory();
 
@@ -66,6 +68,7 @@ export function identifyCSV(forcedCategory) {
     const submitBtn = overlay.querySelector("#modalImportSubmit");
     const cancelBtn = overlay.querySelector("#modalImportCancel");
 
+    // set kategori awal & update link template tiap dropdown berubah
     sel.value = defaultCat;
     sel.addEventListener("change", () => {
         dlXlsx.href = `/api/import/template/${sel.value}`;
@@ -78,6 +81,7 @@ export function identifyCSV(forcedCategory) {
         errBox.hidden = true;
         okBox.hidden = true;
 
+        // validasi file harus ada & gak lewat batas 10 MB
         const file = fileInput.files?.[0];
         if (!file) {
             errBox.hidden = false;
@@ -95,6 +99,7 @@ export function identifyCSV(forcedCategory) {
         submitBtn.disabled = true;
         submitBtn.textContent = "Memproses...";
 
+        // upload file ke endpoint import sesuai kategori
         try {
             const res = await fetch(`/api/import/${sel.value}`, { method: "POST", body: fd });
             if (res.status === 401) { location.replace("/login.html"); return; }
@@ -106,7 +111,7 @@ export function identifyCSV(forcedCategory) {
             }
             okBox.textContent = json.message || "Data berhasil diimpor";
             okBox.hidden = false;
-            setTimeout(() => {
+            setTimeout(() => { // jeda bentar biar notif sukses kebaca sebelum reload
                 overlay.remove();
                 location.reload();
             }, 900);

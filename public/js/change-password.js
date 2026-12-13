@@ -5,13 +5,14 @@ const confirmPass = document.getElementById("confirmPass");
 const msg = document.getElementById("pwMessage");
 const submitBtn = form.querySelector("button[type=submit]");
 
+// helper untuk menunjukkan error yg diterima dari backend
 function showError(title, message) {
     msg.hidden = false;
     msg.querySelector(".alert-title").textContent = title;
     msg.querySelector(".alert-body").textContent = message;
 }
 
-if (new URLSearchParams(location.search).get("mode") === "manual") {
+if (new URLSearchParams(location.search).get("mode") === "manual") { // kalo user mau ganti password lagi setelah pertama kali, gak perlu ada callout
     document.getElementById("pwCallout").hidden = true;
 }
 
@@ -22,6 +23,7 @@ form.addEventListener("submit", async (event) => {
     const lama = oldPass.value;
     const baru = newPass.value;
 
+    // validasi frontend (validasi bakal dilakukan di backend juga)
     if (!lama || !baru || !confirmPass.value) {
         return showError("Gagal menyimpan", "Semua kolom harus diisi.");
     }
@@ -35,7 +37,7 @@ form.addEventListener("submit", async (event) => {
         return showError("Gagal menyimpan", "Konfirmasi password tidak cocok.");
     }
 
-    submitBtn.disabled = true;
+    submitBtn.disabled = true; // agar user gak spam submit, nunggu proses selesai dulu
     try {
         const req = await fetch("/api/auth/change-password", {
             method: "POST",
@@ -44,7 +46,7 @@ form.addEventListener("submit", async (event) => {
         });
         const res = await req.json();
 
-        if (!req.ok) {
+        if (!req.ok) { // kalo gagal, cukup hapus password lama buat di reenter
             showError("Gagal menyimpan", res.message);
             oldPass.value = "";
             return;
@@ -52,7 +54,7 @@ form.addEventListener("submit", async (event) => {
 
         msg.classList.add("alert-success");
         showError("Berhasil", res.message || "Password berhasil diganti, silahkan login kembali.");
-        setTimeout(() => location.replace("/login.html"), 1200);
+        setTimeout(() => location.replace("/login.html"), 1200); // jeda biar notifnya kebaca dulu sebelum login lagi
     } catch {
         showError("Gagal terhubung", "Tidak dapat terhubung dengan server.");
     } finally {

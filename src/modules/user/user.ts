@@ -8,7 +8,7 @@ import type { Role } from "../../generated/prisma/enums.js";
 export const userRouter = Router();
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Routing CRUD
+// bikin akun baru (admin/dosen/mahasiswa) sekaligus profilnya
 userRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
     const email = req.body.email == null ? null : String(req.body.email).trim();
     const nama = req.body.nama == null ? null : String(req.body.nama).trim();
@@ -17,7 +17,7 @@ userRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
     const npm = req.body.npm == null ? null : String(req.body.npm).trim();
     const nip = req.body.nip == null ? null : String(req.body.nip).trim();
 
-    // Validasi Request
+    // validasi field umum
     if (!email || !nama || !password || !role) {
         res.status(400).json({ status: "error", message: "Semua field harus diisi" });
         return;
@@ -64,14 +64,14 @@ userRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
         profil = { admin: { create: {} } };
     }
 
-    // Cek duplikasi
+    // cek email duplikat sebelum hash
     const emaiLExist = await db.user.findUnique({ where: { email: email } });
     if (emaiLExist) {
         res.status(409).json({ status: "error", message: "Email sudah terdaftar" });
         return;
     }
 
-    // Hash password, tulis ke DB
+    // hash password & simpen ke DB
     const passwordHash = await hash(password, 10);
 
     try {
@@ -95,10 +95,10 @@ userRouter.post("/", authenticate, requireRole("ADMIN"), async (req, res) => {
     }
 });
 
+// ambil daftar user per role buat halaman admin
 userRouter.get("/", authenticate, requireRole("ADMIN"), async (req, res) => {
     const role = req.query.role == null ? null : String(req.query.role).trim();
 
-    // Halaman admin melihat list user berdasarkan role
     if (!role || !["ADMIN", "DOSEN", "MAHASISWA"].includes(role)) {
         res.status(400).json({ status: "error", message: "Role tidak valid" });
         return;
@@ -117,6 +117,7 @@ userRouter.get("/", authenticate, requireRole("ADMIN"), async (req, res) => {
     res.status(200).json({ status: "success", data: data });
 });
 
+// hapus massal user 1 per 1 (skip diri sendiri & yg masih kepake data lain)
 userRouter.delete("/", authenticate, requireRole("ADMIN"), async (req, res) => {
     const ids = req.body.ids;
     if (!Array.isArray(ids) || ids.length === 0 || !ids.every(Number.isInteger)) {
@@ -128,7 +129,6 @@ userRouter.delete("/", authenticate, requireRole("ADMIN"), async (req, res) => {
     const dihapus: number[] = [];
     const gagalHapus: { id_user: number; alasan: string }[] = [];
 
-    // delete dilakukan 1 per 1, jika gagal maka dicatat juga
     for (const id of ids) {
         if (id === self) {
             gagalHapus.push({ id_user: id, alasan: "tidak bisa menghapus diri sendiri" });
@@ -156,6 +156,7 @@ userRouter.delete("/", authenticate, requireRole("ADMIN"), async (req, res) => {
     res.status(200).json({ status: "success", dihapus, gagalHapus, jumlah: dihapus.length });
 });
 
+// buka kunci pilihan kelas mahasiswa biar bisa pilih ulang
 userRouter.patch("/:id_user/reset-kelas", authenticate, requireRole("ADMIN"), async (req, res) => {
     const id_user = Number(req.params.id_user);
     if (!Number.isInteger(id_user) || id_user <= 0) {
@@ -173,6 +174,7 @@ userRouter.patch("/:id_user/reset-kelas", authenticate, requireRole("ADMIN"), as
     res.status(200).json({ status: "success", message: "kunci pemilihan kelas mahasiswa dibuka" });
 });
 
+// reset jadi password sementara (wajib ganti pas login lagi)
 userRouter.patch("/:id_user/reset-password", authenticate, requireRole("ADMIN"), async (req, res) => {
     const id_user = Number(req.params.id_user);
     const password = typeof req.body.password === "string" ? req.body.password : "";

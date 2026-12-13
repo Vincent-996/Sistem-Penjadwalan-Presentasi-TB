@@ -11,6 +11,7 @@ function makeToken(payload: Record<string, unknown>) {
     return jwt.sign(payload, secret, { expiresIn: "1h", jwtid: randomUUID() });
 }
 
+// mock DB & transaksi biar test kelas jalan tanpa database
 const mockDb = vi.hoisted(() => ({
     matakuliah: { findUnique: vi.fn() },
     dosen: { findUnique: vi.fn() },
@@ -120,6 +121,7 @@ describe("kelas module", () => {
         expect(resConflict.status).toBe(409);
         expect(resConflict.body.message).toContain("bentrok");
 
+        // jam nempel persis di 10:00 boleh dipilih (gak bentrok)
         mockDb.kelas.findMany.mockResolvedValueOnce([
             {
                 id_kelas: 10, kode_mk: "AIF233", id_periode: 1, nama_kelas: "A", kuota: 40,
@@ -139,7 +141,7 @@ describe("kelas module", () => {
         expect(resOk.status).toBe(200);
     });
 
-    it("UC01-DSN_MHS: mahasiswa anggota kelas boleh melihat daftar anggota kelasnya", async () => {
+    it("mahasiswa anggota kelas boleh melihat daftar anggota kelasnya", async () => {
         const token = makeToken({ id_user: 7, role: "MAHASISWA" });
         mockDb.kelas.findUnique.mockResolvedValue({ id_dosen: 2 });
         mockDb.anggotaKelas.findUnique.mockResolvedValue({ id_mahasiswa: 7, id_kelas: 10 });

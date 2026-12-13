@@ -13,6 +13,7 @@ function makeToken(payload: Record<string, unknown>) {
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
+// route dummy buat ngetes authenticate & requireRole secara terpisah
 app.get("/auth", authenticate, (req, res) => {
     res.status(200).json({ ok : true });
 });
@@ -48,6 +49,7 @@ describe("authenticate", () => {
         expect(res.status).toBe(401);
     });
 
+    // pastiin server balikin 500 kalau JWT_SECRET lupa diset
     it("secret tidak ada", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
         
@@ -74,6 +76,7 @@ describe("requireRole", () => {
         expect(res.status).toBe(200);
     })
 
+    // /reqRole gak lewat authenticate dulu, jadi req.user kosong & ditolak 401
     it("belum autentikasi", async () => {
         const token = makeToken({ id_user: 3, role: "ADMIN"});
 

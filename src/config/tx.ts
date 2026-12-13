@@ -1,9 +1,9 @@
 import { Prisma } from "../generated/prisma/client.js";
 import { db } from "./db.js";
 
-const MAKS_PERCOBAAN = 3; // retry attempt
+const MAKS_PERCOBAAN = 3; // maks retry kalau transaksi bentrok
 
-// Transaksi yg sifatnya menulis dijadikan Serializable with retry untuk mencegah konflik race condition
+// bungkus transaksi write pakai Serializable + retry biar aman dr race condition
 export async function withTx<T>(callback: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
     for (let i = 1; ;i++) {
         try {
@@ -12,7 +12,7 @@ export async function withTx<T>(callback: (tx: Prisma.TransactionClient) => Prom
             const conflict = e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2034";
             if (!conflict || i >= MAKS_PERCOBAAN) throw e;
             
-            await new Promise((retry) => setTimeout(retry, 50 * i + Math.random() * 50)); // random agar 2 request yg tabrakan retrynya di waktu yang berbeda
+            await new Promise((retry) => setTimeout(retry, 50 * i + Math.random() * 50)); // jeda random biar 2 request yg tabrakan retrynya di waktu beda
         }
     }
 }

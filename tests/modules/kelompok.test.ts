@@ -11,6 +11,7 @@ function makeToken(payload: Record<string, unknown>) {
     return jwt.sign(payload, secret, { expiresIn: "1h", jwtid: randomUUID() });
 }
 
+// mock DB & transaksi buat testing alokasi & aturan slot kelompok
 const mockDb = vi.hoisted(() => ({
     kelas: { findUnique: vi.fn(), update: vi.fn() },
     kelompok: { findUnique: vi.fn(), findMany: vi.fn(), count: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn(), deleteMany: vi.fn() },
@@ -34,7 +35,7 @@ describe("kelompok module", () => {
         process.env.JWT_SECRET = secret;
     });
 
-    it("REQ-36: dosen generate slot kelompok serata mungkin", async () => {
+    it("dosen generate slot kelompok serata mungkin", async () => {
         const token = makeToken({ id_user: 2, role: "DOSEN" });
         mockDb.kelas.findUnique.mockResolvedValue({
             id_kelas: 10, id_dosen: 2, kuota: 40,
@@ -52,10 +53,10 @@ describe("kelompok module", () => {
             .send({ id_kelas: 10, jumlah_kelompok: 4 });
 
         expect(res.status).toBe(201);
-        expect(createdQuotas).toEqual([4, 4, 3, 3]);
+        expect(createdQuotas).toEqual([4, 4, 3, 3]); // 14 mhs dibagi 4 kelompok -> kuota dibagi rata selisih maks 1
     });
 
-    it("REQ-37: mahasiswa ditolak bergabung jika slot kelompok dikunci", async () => {
+    it("mahasiswa ditolak bergabung jika slot kelompok dikunci", async () => {
         const token = makeToken({ id_user: 5, role: "MAHASISWA" });
         mockDb.kelompok.findUnique.mockResolvedValue({
             id_kelompok: 1, id_kelas: 10, kuota_kelompok: 4,
@@ -71,7 +72,7 @@ describe("kelompok module", () => {
         expect(res.status).toBe(403);
     });
 
-    it("UC01-MHS: mahasiswa ditolak jika slot penuh", async () => {
+    it("mahasiswa ditolak jika slot penuh", async () => {
         const token = makeToken({ id_user: 5, role: "MAHASISWA" });
         mockDb.kelompok.findUnique.mockResolvedValue({
             id_kelompok: 1, id_kelas: 10, kuota_kelompok: 2,
@@ -89,7 +90,7 @@ describe("kelompok module", () => {
         expect(res.body.message).toContain("penuh");
     });
 
-    it("UC01-MHS: mahasiswa minta konfirmasi sebelum pindah kelompok dan berhasil jika konfirmasi=true", async () => {
+    it("mahasiswa minta konfirmasi sebelum pindah kelompok dan berhasil jika konfirmasi=true", async () => {
         const token = makeToken({ id_user: 5, role: "MAHASISWA" });
         mockDb.kelompok.findUnique.mockResolvedValue({
             id_kelompok: 2, id_kelas: 10, kuota_kelompok: 4, nama_kelompok: "Kelompok 2",
@@ -109,6 +110,7 @@ describe("kelompok module", () => {
         expect(resAsk.status).toBe(409);
         expect(resAsk.body.status).toBe("confirm_needed");
 
+        // kirim ulang pakai konfirmasi=true -> hapus dr kelompok lama lalu masuk ke yg baru
         const resSwitch = await request(app)
             .post("/api/kelompok/2/gabung")
             .set("Cookie", `token=${token}`)

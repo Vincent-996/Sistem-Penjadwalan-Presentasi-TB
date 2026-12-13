@@ -3,7 +3,7 @@ import { setupNotifikasi } from "./notifikasi-ui.js";
 
 const SEMESTER = { GANJIL: "Ganjil", GENAP: "Genap" };
 const user = await ambilUser("DOSEN");
-await setupNotifikasi("notifikasi");
+await setupNotifikasi("notifikasi"); // pasang notif di navbar
 
 const username = document.getElementById("userName");
 const NIP = document.getElementById("userNIP");
@@ -18,6 +18,7 @@ NIP.textContent = `NIP: ${user.dosen.NIP}`;
 username.textContent = user.nama;
 email.textContent = user.email;
 
+// helper buat pesan fallback kalau ada yg datanya masih kosong
 function renderEmpty(el, text) {
     const p = document.createElement("p");
     p.className = "table-empty";
@@ -26,6 +27,7 @@ function renderEmpty(el, text) {
     el.replaceChildren(p);
 }
 
+// buat render presentasi upcoming & yg sudah lewat
 function renderPresentasi(el, items, emptyText, isHistory) {
     if (!items || items.length === 0) return renderEmpty(el, emptyText);
     el.replaceChildren(...items.map((p) => {
@@ -56,6 +58,7 @@ function renderPresentasi(el, items, emptyText, isHistory) {
     }));
 }
 
+// ambil data yang diperlukan untuk dashboard dosen
 try {
     const res = await fetch("/api/dashboard/dosen");
     if (res.status === 401) { location.replace("/login.html"); throw new Error("401"); }
@@ -64,6 +67,7 @@ try {
     const { data } = await res.json();
     periode.textContent = data.periode ? `${SEMESTER[data.periode.semester]} ${data.periode.tahun_ajaran}` : "-";
 
+    // render daftar kelas
     if (!data.kelas || data.kelas.length === 0) {
         renderEmpty(listKelas, "Belum ada kelas yang diampu.");
     } else {
@@ -81,6 +85,7 @@ try {
         }));
     }
 
+    // render jadwal ngajar
     if (!data.jadwalMengajar || data.jadwalMengajar.length === 0) {
         renderEmpty(listJadwal, "Belum ada jadwal mengajar. Tambahkan di menu Jadwal.");
     } else {
@@ -104,12 +109,14 @@ try {
         }));
     }
 
+    // render jadwal presentasi (mendatang & riwayat)
     renderPresentasi(listMendatang, data.presentasiMendatang, "Belum ada jadwal presentasi mendatang.", false);
     renderPresentasi(listRiwayat, data.riwayatPresentasi, "Belum ada riwayat presentasi.", true);
 } catch {
     document.getElementById("dashError").hidden = false;
 }
 
+// buat tombol logout
 document.getElementById("logout").addEventListener("click", async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     location.replace("/login.html");

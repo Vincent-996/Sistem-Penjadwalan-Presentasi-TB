@@ -18,7 +18,7 @@ const nipInput = document.getElementById("nip");
 
 let data = [];
 let halaman = 1;
-const terpilih = new Set();
+const terpilih = new Set(); // nyimpen id dosen yg dicentang buat hapus massal
 
 function showAlert(element, message) {
     element.hidden = false;
@@ -66,6 +66,7 @@ function renderPagination() {
     );
 }
 
+// render baris tabel per halaman & sinkronin tombol hapus / checkbox
 function render() {
     const baris = pageRows();
 
@@ -101,6 +102,7 @@ function render() {
     renderPagination();
 }
 
+// ambil daftar dosen dari backend lalu refresh tabel
 async function load() {
     listError.hidden = true;
     try {
@@ -112,13 +114,14 @@ async function load() {
 
         data = json.data;
         terpilih.clear();
-        halaman = Math.min(halaman, Math.max(1, Math.ceil(data.length / PER_HALAMAN)));
+        halaman = Math.min(halaman, Math.max(1, Math.ceil(data.length / PER_HALAMAN))); // jaga halaman gak out-of-range kalau abis hapus data
         render();
     } catch {
         showAlert(listError, "Daftar dosen tidak dapat diambil. Coba muat ulang halaman.");
     }
 }
 
+// update Set terpilih pas checkbox baris dicentang
 tbody.addEventListener("change", (event) => {
     if (event.target.type !== "checkbox") return;
 
@@ -133,6 +136,7 @@ tbody.addEventListener("change", (event) => {
     pilihHalaman.checked = baris.length > 0 && baris.every((user) => terpilih.has(user.id_user));
 });
 
+// centang atau batalin semua baris di halaman aktif
 pilihHalaman.addEventListener("change", () => {
     for (const user of pageRows()) {
         if (pilihHalaman.checked) terpilih.add(user.id_user);
@@ -141,6 +145,7 @@ pilihHalaman.addEventListener("change", () => {
     render();
 });
 
+// hapus akun dosen yg dicentang secara massal
 hapusBtn.addEventListener("click", async () => {
     const ids = [...terpilih];
     if (!confirm(`Hapus ${ids.length} akun dosen?`)) return;
@@ -170,6 +175,7 @@ document.getElementById("tambahBtn").addEventListener("click", () => {
     namaInput.focus({ preventScroll: true });
 });
 
+// handle submit form tambah akun dosen baru
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
     formError.hidden = true;
@@ -180,6 +186,7 @@ form.addEventListener("submit", async (event) => {
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
 
+    // validasi input frontend sebelum dikirim
     if (!nama || !nip || !email || !password) {
         showAlert(formError, "Semua kolom harus diisi.");
         return;
@@ -194,7 +201,7 @@ form.addEventListener("submit", async (event) => {
     }
 
     const submitBtn = form.querySelector("button[type=submit]");
-    submitBtn.disabled = true;
+    submitBtn.disabled = true; // biar gak spam submit selama request jalan
     try {
         const res = await fetch("/api/user", {
             method: "POST",
@@ -221,6 +228,7 @@ form.addEventListener("submit", async (event) => {
     }
 });
 
+// buat tombol logout
 document.getElementById("logout").addEventListener("click", async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     location.replace("/login.html");

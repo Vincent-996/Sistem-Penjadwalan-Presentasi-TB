@@ -16,10 +16,11 @@ const logoutBtn = document.getElementById("logout");
 username.textContent = user.nama;
 email.textContent = user.email;
 
+// fetch statistik dan informasi dashboard admin
 try {
-    const res = await fetch("/api/dashboard");
+    const res = await fetch("/api/dashboard/admin");
 
-    if (res.status === 401) {
+    if (res.status === 401) { // unauthorized (blm login atau sesi expired)
         location.replace("/login.html");
         throw new Error("401");
     }
@@ -36,6 +37,7 @@ try {
     document.getElementById("dashError").hidden = false;
 }
 
+// untuk tombol logout
 logoutBtn.addEventListener("click", async() => {
     await fetch("/api/auth/logout", { method: "POST" });
     location.replace("/login.html");
